@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>이력서 · 자기소개서</title>
+<link rel="icon" href="data:," />
+<!-- 이 레포에서 더한 페이지(템플릿에 없음 → /portfolio-update가 덮어쓰지 않음): 이력서·자기소개서.
+     resume.html = 이력서(about/이력서.md), resume.html?d=letter = 자기소개서(about/자기소개서.md).
+     내용은 md에만 있고, 이 페이지는 md의 쓰는 규칙(아래 「md 규칙」)을 읽어 화면 부품으로 그립니다. 규칙에 안 맞는 부분은 보통 글로 그리고 PFResume.report()에 남깁니다.
+     디자인 값은 첫 화면(custom/index.html)과 같은 토큰 + theme/theme.css. 인쇄 = 보고 있는 문서 하나가 A4로. 기록: theme/RENDERER-CHANGES.md 7.
+
+     md 규칙 — 이력서
+       # 이름 / 그다음 문단 = "역할 · 한 줄 정체성" / 그다음 목록 = "이름: 값"(연락처)
+       ## 절 이름. 절 안에 표가 있으면 표의 첫 칸 = 왼쪽 라벨(기간·분야), 둘째 칸 = 내용(쉼표로 나뉜 기술은 칩)
+       ### 프로젝트 이름 · 인원 · 기간 / 그 아래 문단 = 소개 / 목록 = 해낸 일. 목록의 마지막 줄이 문장(~다.)이 아니면 기술 칩
+     md 규칙 — 자기소개서
+       # 제목 / ## 번호. 문항 제목 / 그 아래 문단들 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<link rel="stylesheet" href="theme/theme.css" />
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<style>
+  :root {
+    --bg: var(--t-bg, #F5F5F7); --surface: var(--t-surface, #FFFFFF); --ink: var(--t-ink, #1D1D1F); --body: var(--t-body, #424245);
+    --muted: var(--t-muted, #6E6E73); --line: var(--t-line, #D2D2D7); --line-2: var(--t-line-2, #AEAEB2);
+    --accent: var(--t-accent, #2F6FEB); --accent-ink: color-mix(in srgb, var(--accent) 70%, #000); --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface));
+    --radius: var(--t-radius, 20px); --radius-in: calc(var(--radius) * .6); --pill: var(--t-pill, 999px);
+    --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+    --display: var(--t-display, 'Inter'), var(--sans); --mono: 'D2Coding', Consolas, monospace;
+    --wrap: 1120px; --nav-h: 52px; --side: 200px;
+    color-scheme: var(--t-scheme, light);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: 6px; }
+  code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft); color: var(--accent-ink); padding: 1px 6px; border-radius: 6px; }
+  ul { list-style: none; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+  .print-only { display: none; }
+
+  /* 글자 단계(첫 화면과 같음) */
+  .eyebrow { font-family: var(--display); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); }
+  .t-hero { font-size: clamp(44px, 7.2vw, 76px); font-weight: 800; line-height: 1.06; letter-spacing: -.035em; }
+  .t-h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 800; line-height: 1.2; letter-spacing: -.025em; }
+  .t-h3 { font-size: 19px; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; }
+  .t-body { font-size: 16px; line-height: 1.75; color: var(--body); }
+  .t-sub { font-size: 14.5px; line-height: 1.65; color: var(--body); }
+  .label { font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: var(--muted); }
+
+  /* 머리 막대 */
+  .nav { position: sticky; top: 0; z-index: 20; height: var(--nav-h); background: color-mix(in srgb, var(--bg) 78%, transparent);
+         backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+  .nav .wrap { height: 100%; display: flex; align-items: center; gap: 22px; }
+  .nav a { font-size: 13.5px; font-weight: 600; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .nav a:hover, .nav a[aria-current="page"] { color: var(--ink); }
+  .nav .me { font-size: 15px; font-weight: 800; color: var(--ink); margin-right: auto; }
+
+  /* 버튼 · 칩 */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: var(--pill); border: 1px solid var(--line-2);
+         font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--ink); text-decoration: none; transition: background .15s, border-color .15s, color .15s; }
+  .btn:hover { border-color: var(--accent-ink); color: var(--accent-ink); background: var(--accent-soft); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tag { display: inline-block; padding: 3px 11px; border-radius: var(--pill); border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--body); background: var(--surface); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-block; padding: 2px 10px; border-radius: var(--pill); font-size: 12.5px; font-weight: 700; white-space: nowrap;
+          background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-ink); }
+  .num { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 26px; padding: 0 8px; border-radius: var(--pill);
+         background: var(--accent); color: #fff; font-family: var(--display); font-size: 13px; font-weight: 800; }
+  .card { background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 60%, transparent); border-radius: var(--radius); }
+
+  /* 공통 조각 */
+  .hero { padding: clamp(56px, 8vw, 96px) 0 clamp(40px, 5vw, 56px); }
+  .hero .role { margin-top: 18px; }
+  .hero .ident { margin-top: 10px; font-size: clamp(20px, 2.4vw, 26px); font-weight: 700; letter-spacing: -.015em; line-height: 1.4; }
+  .hero .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+  .sec { padding: clamp(48px, 6vw, 80px) 0; border-top: 1px solid var(--line); }
+  .sec-head { margin-bottom: 28px; }
+  .sec-head .t-h2 { margin-top: 6px; }
+  .bul { display: grid; gap: 8px; }
+  .bul li { position: relative; padding-left: 18px; }
+  .bul li::before { content: ''; position: absolute; left: 3px; top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .pj-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+  .pj-head .t-h3 { margin-right: auto; }
+  .pj .desc { margin-top: 10px; }
+  .pj .bul { margin-top: 14px; }
+  .pj .tags { margin-top: 16px; }
+  .prose p + p { margin-top: 1em; }
+  .raw { margin-top: 12px; }
+
+  /* 타임라인: 왼쪽 칸 = 기간·분야·번호, 오른쪽 = 내용 */
+  .row { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: 12px 32px; padding: 24px 0; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row:first-child { padding-top: 0; }
+  .side { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .side .chip { margin-top: 8px; }
+  .side .sub { display: block; font-weight: 600; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .pj .pj-head { display: block; }
+  .q-side { position: sticky; top: calc(var(--nav-h) + 24px); align-self: start; }
+  .q-side .num { margin-bottom: 12px; }
+  .q-side .t-h3 { font-size: 18px; }
+  .q .prose { max-width: 44rem; }
+  @media (max-width: 759.98px) { .row { grid-template-columns: minmax(0, 1fr); } .q-side { position: static; } }
+
+  .loading, .error { padding: 96px 0; color: var(--muted); }
+
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  @media print {
+    body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 13px; }
+    :root { --side: 150px; }
+    .row { gap: 6px 20px; }
+    .bul { gap: 4px; }
+    .pj .bul { margin-top: 8px; }
+    .pj .tags { margin-top: 10px; }
+    .tag { padding: 1px 8px; font-size: 11px; }
+    .nav, .no-print { display: none !important; }
+    .print-only { display: inline; }
+    .wrap { max-width: none; padding: 0; }
+    .hero { padding: 0 0 14px; }
+    .hero .role { margin-top: 8px; }
+    .hero .ident { margin-top: 4px; }
+    .t-hero { font-size: 40px !important; }
+    .hero .ident { font-size: 17px; }
+    .hero .btns { margin-top: 12px; gap: 4px 16px; }
+    .hero .btns a { border: 0; padding: 0; font-size: 12.5px; color: var(--ink); background: none; }
+    .sec { padding: 14px 0; }
+    .sec-head { margin-bottom: 6px; }
+    .sec-head .t-h2 { margin-top: 2px; }
+    .t-h2 { font-size: 20px !important; }
+    .t-h3 { font-size: 15.5px !important; }
+    .t-body, .t-sub { font-size: 12.5px; line-height: 1.65; }
+    .card { border-color: var(--line); }
+    .row { padding: 7px 0; }
+    .row.pj { padding: 12px 0; }
+    .side { font-size: 12.5px; }
+    .side .chip { margin-top: 4px; font-size: 11px; }
+    .q-side { position: static; }
+    .row:not(.q):not(.pj), .bul li, .tags, .q-side { break-inside: avoid; }
+    .sec-head, .q-side, .pj-head { break-after: avoid; }
+    .prose p { orphans: 3; widows: 3; }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="이력서 메뉴">
+  <div class="wrap">
+    <a class="me" href="index.html" id="me">포트폴리오</a>
+    <a id="tab-resume" href="resume.html">이력서</a>
+    <a id="tab-letter" href="resume.html?d=letter">자기소개서</a>
+    <a href="index.html">← 포트폴리오로</a>
+  </div>
+</nav>
+<main id="main" tabindex="-1"><div class="wrap"><p class="loading">불러오는 중…</p></div></main>
+<noscript><p class="wrap error">JavaScript를 켜 주세요.</p></noscript>
+<script>
+(async () => {
+  const Q = new URLSearchParams(location.search);
+  const kind = Q.get('d') === 'letter' ? 'letter' : 'resume';
+  const report = { ready: false, kind, errors: [], unparsed: [] };
+  window.PFResume = { report: () => report };
+
+  document.getElementById('tab-' + kind).setAttribute('aria-current', 'page');
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const text = (el) => (el?.textContent || '').trim();
+  // 괄호 안의 쉼표는 나누지 않음: "Unity 6 (URP, Input System), UniTask" → ["Unity 6 (URP, Input System)", "UniTask"]
+  const splitTop = (s) => { const out = []; let d = 0, cur = '';
+    for (const ch of s) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && d === 0) { out.push(cur.trim()); cur = ''; } else cur += ch; }
+    if (cur.trim()) out.push(cur.trim()); return out; };
+  const tags = (s) => `<ul class="tags">${splitTop(s).map((t) => `<li class="tag">${esc(t)}</li>`).join('')}</ul>`;
+  const isSentence = (s) => /[다요]\.?\s*$/.test(s.trim());
+  const EN = { '학력 · 교육': 'Education', '학력': 'Education', '교육': 'Education', '기술': 'Skills', '프로젝트': 'Projects', '경력': 'Experience', '자격': 'Certificates' };
+  const raw = (nodes, where) => { if (!nodes.length) return ''; report.unparsed.push({ where, tags: nodes.map((n) => n.tagName) });
+    return `<div class="raw t-body prose">${nodes.map((n) => n.outerHTML).join('')}</div>`; };
+  const linkify = (root) => root.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
+
+  // md → [ {h1}, 머리 노드들, 절들(## 단위) ]
+  const parse = (md) => {
+    const box = document.createElement('div'); box.innerHTML = marked.parse(md, { gfm: true });
+    const kids = [...box.children]; const doc = { title: '', head: [], secs: [] }; let cur = null;
+    for (const n of kids) {
+      if (n.tagName === 'H1' && !doc.title) doc.title = text(n);
+      else if (n.tagName === 'H2') { cur = { title: text(n), titleHtml: n.innerHTML, nodes: [] }; doc.secs.push(cur); }
+      else (cur ? cur.nodes : doc.head).push(n);
+    }
+    return doc;
+  };
+
+  const tableRows = (t) => [...t.querySelectorAll('tbody tr')].map((r) => [...r.cells].map((c) => ({ html: c.innerHTML, text: text(c) })));
+  const secHead = (title, html) => `<div class="sec-head">${EN[title] ? `<p class="eyebrow">${EN[title]}</p>` : ''}<h2 class="t-h2">${html}</h2></div>`;
+
+  // 프로젝트: ### 이름 · 인원 · 기간 → 소개 문단 → 목록(마지막 줄이 문장이 아니면 기술)
+  const projects = (nodes) => { const list = []; let p = null; const rest = [];
+    for (const n of nodes) {
+      if (n.tagName === 'H3') { const parts = text(n).split(/\s+·\s+/); p = { title: parts[0], team: parts.length > 2 ? parts[1] : '', period: parts.length > 1 ? parts[parts.length - 1] : '', desc: [], items: [], tech: '' }; list.push(p); }
+      else if (!p) rest.push(n);
+      else if (n.tagName === 'P') p.desc.push(n.innerHTML);
+      else if (n.tagName === 'UL') { const lis = [...n.children]; const last = lis[lis.length - 1];
+        if (last && !isSentence(text(last)) && text(last).includes(',')) { p.tech = text(last); lis.pop(); }
+        p.items.push(...lis.map((li) => li.innerHTML)); }
+      else rest.push(n);
+    }
+    return { list, rest }; };
+
+  const renderProject = (p) => {
+    const body = `<div class="pj-head"><h3 class="t-h3">${esc(p.title)}</h3></div>
+      ${p.desc.map((d) => `<p class="desc t-sub">${d}</p>`).join('')}
+      ${p.items.length ? `<ul class="bul t-sub">${p.items.map((i) => `<li>${i}</li>`).join('')}</ul>` : ''}
+      ${p.tech ? tags(p.tech) : ''}`;
+    return `<li class="row pj"><div class="side">${esc(p.period)}${p.team ? `<br><span class="chip">${esc(p.team)}</span>` : ''}</div><div>${body}</div></li>`;
+  };
+
+  const renderSection = (s) => {
+    const t = s.nodes.find((n) => n.tagName === 'TABLE');
+    let inner = '';
+    if (t) {
+      const rows = tableRows(t); const rest = s.nodes.filter((n) => n !== t);
+      const skill = rows.some((r) => (r[1]?.text || '').includes(','));
+      inner = `<ul>${rows.map((r) => `<li class="row"><div class="side">${r[0].html}</div>${skill ? `<div>${tags(r[1]?.text || '')}</div>`
+        : `<div class="t-body" style="color:var(--ink);font-weight:600">${r[1]?.html || ''}</div>`}</li>`).join('')}</ul>`;
+      inner += raw(rest, s.title);
+    } else if (s.nodes.some((n) => n.tagName === 'H3')) {
+      const { list, rest } = projects(s.nodes);
+      inner = `<ul class="pjs">${list.map(renderProject).join('')}</ul>` + raw(rest, s.title);
+    } else inner = `<div class="t-body prose">${s.nodes.map((n) => n.outerHTML).join('')}</div>`;
+    return `<section class="sec">${secHead(s.title, s.titleHtml)}${inner}</section>`;
+  };
+
+  const renderResume = (doc) => {
+    const [ident, ...extra] = doc.head; let role = '', line = '';
+    if (ident?.tagName === 'P') { const parts = ident.innerHTML.split(/\s+·\s+/); role = parts.length > 1 ? parts.shift() : ''; line = parts.join(' · '); }
+    const ul = extra.find((n) => n.tagName === 'UL');
+    const contacts = ul ? [...ul.children].map((li) => { const a = li.querySelector('a'); const k = text(li).split(':')[0].trim();
+      return a ? { k, href: a.getAttribute('href'), label: text(a) } : null; }).filter(Boolean) : [];
+    const others = extra.filter((n) => n !== ul);
+    const btns = contacts.map((c, i) => `<a class="btn${i === 0 ? ' primary' : ''}" href="${esc(c.href)}"${/^http/.test(c.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(c.k)}<span class="print-only">&nbsp;${esc(c.label.replace(/^https?:\/\//, ''))}</span><span class="no-print">${c.k === '이메일' ? ' ' + esc(c.label) : ' ↗'}</span></a>`).join('');
+    const hero = `<header class="hero"><p class="eyebrow">Resume</p><h1 class="t-hero" style="margin-top:10px">${esc(doc.title)}</h1>
+      ${role ? `<p class="role"><span class="chip">${role}</span></p>` : ''}${line ? `<p class="ident">${line}</p>` : ''}
+      ${btns ? `<div class="btns">${btns}</div>` : ''}${raw(others, '머리')}</header>`;
+    return hero + doc.secs.map(renderSection).join('');
+  };
+
+  const renderLetter = (doc) => {
+    const hero = `<header class="hero"><p class="eyebrow">Cover Letter</p><h1 class="t-hero" style="margin-top:10px">${esc(doc.title)}</h1>${raw(doc.head, '머리')}</header>`;
+    const qs = doc.secs.map((s) => { const m = /^(\d+)\.\s*(.*)$/.exec(s.title); const no = m ? m[1] : ''; const title = m ? esc(m[2]) : s.titleHtml;
+      const body = `<div class="prose t-body">${s.nodes.map((n) => n.outerHTML).join('')}</div>`;
+      return `<li class="row q"><div class="q-side">${no ? `<span class="num">${no.padStart(2, '0')}</span>` : ''}<h2 class="t-h3">${title}</h2></div>${body}</li>`;}).join('');
+    return hero + `<section class="sec" style="border-top:0;padding-top:0"><ul>${qs}</ul></section>`;
+  };
+
+  const main = document.getElementById('main');
+  try {
+    const path = kind === 'letter' ? 'about/자기소개서.md' : 'about/이력서.md';
+    const res = await fetch(encodeURI(path), { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`${path} ${res.status}`);
+    const doc = parse(await res.text());
+    const html = kind === 'letter' ? renderLetter(doc) : renderResume(doc);
+    main.innerHTML = `<div class="wrap">${html}</div>`;
+    linkify(main);
+    if (kind === 'resume') { document.getElementById('me').textContent = doc.title; document.title = `${doc.title} — 이력서`; }
+    else document.title = doc.title;
+  } catch (e) {
+    main.innerHTML = '<div class="wrap"><p class="error">문서를 불러오지 못했습니다. 로컬 서버로 열었는지 확인해 주세요.</p></div>';
+    report.errors.push(String(e));
+  }
+  report.overflowX = document.documentElement.scrollWidth > innerWidth;
+  report.ready = true;
+})();
+</script>
+</body>
+</html>

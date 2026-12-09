@@ -11,6 +11,7 @@
 - 한 줄 정체성: AI를 의도대로 쓰고, 문제의 원인을 찾아내는 개발자
 - 이메일: krr2325510@gmail.com
 - GitHub: https://github.com/krr6606
+- 기타 링크: 이력서 · 자기소개서 https://krr6606.github.io/resume.html
 
 ## 자기소개
 

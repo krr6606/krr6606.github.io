@@ -32,3 +32,8 @@
    - `assets/`의 JS는 고치지 않습니다(`mermaid.initialize`·`render`·`run`을 감쌈). ELK를 받지 못하면 기본 배치로 그립니다.
    - 그림마다: 블록 안에 `%% pf-elk: model-order`(적은 순서대로 배치 — 순환이 많은 상태도) 또는 `%% pf-elk: off`(예전 배치).
    이것이 없으면 다이어그램이 예전 배치(dagre)로 돌아갈 뿐, 내용은 그대로입니다.
+7. **이력서 · 자기소개서 페이지** — 템플릿에 없는 새 파일이라 `/portfolio-update`가 지우지도 덮어쓰지도 않습니다. 다시 넣을 것은 없습니다.
+   - `resume.html`: `about/이력서.md`(기본)와 `about/자기소개서.md`(`?d=letter`)를 읽어 타임라인형(왼쪽 칸 = 기간·분야·문항 번호, 오른쪽 = 내용)으로 그립니다. 디자인 값은 첫 화면(`custom/index.html`)과 같은 토큰 + `theme/theme.css`. 인쇄하면 보고 있는 문서 하나가 A4 2쪽으로 나옵니다.
+   - md를 쓰는 규칙(제목 줄 `### 이름 · 인원 · 기간`, 프로젝트 목록의 마지막 줄 = 기술 칩 등)은 `resume.html` 머리 주석에 있습니다. 규칙에 안 맞는 부분은 보통 글로 그리고 `PFResume.report().unparsed`에 남깁니다.
+   - 포트폴리오 페이지의 버튼은 렌더러를 고치지 않고 `profile.md`의 `기타 링크`로 답니다(`data/portfolio.json`의 `profile.links`).
+   - 내용을 고칠 곳은 `about/*.md`입니다. 초안과 회사별 판은 비공개 레포 `resume/`에 있습니다.

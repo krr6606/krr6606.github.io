@@ -59,7 +59,7 @@
       "title": "마트 아이템을 모두에게 똑같이",
       "what": "서버가 랜덤으로 뽑은 마트 아이템이 네 명의 화면에서 같은 매대, 같은 자리에 놓입니다.",
       "how": "서버는 카테고리와 아이템 ID 목록을 짝지은 묶음만 보내고, 제가 만든 클라이언트 매대 배치가 같은 TSV 표에서 아이템을 찾아 묶음의 카테고리 순서대로 구역에 놓습니다.",
-      "why": "묶음 안의 순서가 곧 구역 번호이므로, 같은 묶음을 받은 클라이언트는 모두 같은 구역에 같은 카테고리를 놓습니다.",
+      "why": "묶음 안의 순서가 곧 구역 번호인 셈이라, 같은 묶음을 받은 클라이언트는 모두 같은 구역에 같은 카테고리를 놓습니다.",
       "section": "3.2 받는 쪽도 직접 만들었다",
       "image": {
         "src": "images/mart_items.jpg",
@@ -195,9 +195,9 @@
         "lead": {"text": "고른 물건을 키워드와 연관 지어 설명할 때의 짜릿함을 플레이어에게 주는 것이 목표였습니다.", "verbatim": true},
         "sectionPath": ["1. 개요"],
         "points": [
-          {"label": "", "text": "물건을 고르고 설명하는 라이어 게임입니다.", "verbatim": true},
+          {"label": "", "text": "물건을 고르고 설명하는 3~4인 라이어 게임으로, 마트에서 고른 물건을 장르에 맞는 키워드(라이어는 다른 키워드)와 연관 지어 소개합니다.", "verbatim": true},
           {"label": "", "text": "제가 맡은 부분은 서버입니다.", "verbatim": true},
-          {"label": "", "text": "클라이언트에서는 서버가 보낸 마트 아이템 데이터를 받아 매대에 배치하는 부분과, 그 데이터를 읽는 구조를 만들었습니다.", "verbatim": true}
+          {"label": "", "text": "클라이언트 쪽에서 만든 것은 서버가 보낸 마트 아이템 데이터를 받아 매대에 배치하는 부분과, 그 데이터를 읽는 구조입니다.", "verbatim": true}
         ],
         "visuals": [
           {
@@ -229,7 +229,7 @@
         "title": {"text": "팀과 내 역할", "verbatim": true},
         "lead": null,
         "sectionPath": ["1. 개요", "팀과 내 역할"],
-        "points": [{"label": "", "text": "서버 저장소의 커밋 219개 중 215개가 제 커밋입니다.", "verbatim": true}],
+        "points": [{"label": "", "text": "서버 저장소의 커밋 219개 중 215개가 제 커밋이고, 기능 하나, 버그 하나 단위로 작게 나눠 올렸습니다.", "verbatim": true}],
         "visuals": [{"kind": "table", "n": 1, "fp": "팀원|담당"}, {"kind": "table", "n": 2, "fp": "영역|만든 것"}]
       },
       {
@@ -242,7 +242,7 @@
         "sectionPath": ["2. 시스템 구조", "2.1 전체 구조"],
         "points": [
           {"label": "", "text": "방 코드 하나로 매칭하고, 방마다 독립된 GameManager와 FSM을 가집니다.", "verbatim": true},
-          {"label": "", "text": "방마다 하나의 게임 흐름이 존재한다고 생각했기 때문에 이렇게 나눴습니다.", "verbatim": true}
+          {"label": "", "text": "이렇게 나눈 것은 방마다 하나의 게임 흐름이 존재한다고 생각했기 때문입니다.", "verbatim": true}
         ],
         "visuals": [{"kind": "mermaid", "n": 1, "fp": "flowchart LR"}]
       },
@@ -255,7 +255,7 @@
         "lead": null,
         "sectionPath": ["2. 시스템 구조", "2.2 시간으로 진행하는 상태 22개"],
         "points": [
-          {"label": "", "text": "클라이언트는 받은 상태대로 화면만 바꿉니다.", "verbatim": true},
+          {"label": "", "text": "클라이언트는 받은 상태대로 화면만 바꿉니다.", "verbatim": false},
           {
             "label": "",
             "text": "상태마다 반복되는 시간 재기와 다음 상태로 넘기기는 부모 BaseGameTurnState 한 곳에 모으고, 상태 22개는 자기 할 일과 다음 상태만 선언하게 만들었습니다.",
@@ -310,7 +310,7 @@
             "text": "클라이언트 쪽에서 쓰는 해석 매니저(ParseNetworkManager.cs)는 제가 만들어 클라이언트 팀에 전달했습니다.",
             "verbatim": true
           },
-          {"label": "", "text": "그래서 클라이언트 팀은 필요한 이벤트만 구독하면 됩니다.", "verbatim": true},
+          {"label": "", "text": "이 매니저가 봉투를 받으면 상태 종류로 나눠 Parameter를 풀고 상태마다 이벤트 하나를 부르기 때문에, 클라이언트 팀은 필요한 이벤트만 구독하면 됩니다.", "verbatim": true},
           {"label": "", "text": "전달할 때는 파일과 함께 사용법을 같이 남겼고, 서버가 새 메시지를 추가하면 이 파일을 다시 갱신해 전달했습니다.", "verbatim": true}
         ],
         "visuals": [{"kind": "code", "n": 2, "fp": "// 상태마다 이벤트 하나 (모두 남은 시간 · 사이클 · 라운드가 앞에)"}]
@@ -336,7 +336,7 @@
         "sectionPath": ["3. 마트 아이템을 모두에게 똑같이 놓기", "3.1 서버가 뽑고, ID 묶음만 보낸다"],
         "points": [
           {"label": "", "text": "서버와 클라이언트가 같은 TSV 표를 갖고, 서버는 ID만 보냅니다.", "verbatim": true},
-          {"label": "", "text": "그래서 메시지가 작고, 표를 바꾸면 양쪽이 같은 데이터를 봅니다.", "verbatim": true},
+          {"label": "", "text": "클라이언트가 받은 ID로 자기 표에서 이름·그림을 찾기 때문에 메시지가 작고, 표를 바꾸면 양쪽이 같은 데이터를 봅니다.", "verbatim": true},
           {
             "label": "",
             "text": "마트에 들어가는 상태(MartEnterState)가 되면, 서버는 이번 라운드의 카테고리마다 아이템을 무작위로 뽑아 카테고리와 ID 목록을 짝지은 묶음으로 보냅니다.",
@@ -359,7 +359,7 @@
             "text": "클라이언트 마트 부분의 데이터 로드는 클라이언트 담당자와 이야기해 허락을 구한 뒤 제가 기초 구조를 짜고 직접 수정했습니다.",
             "verbatim": false
           },
-          {"label": "", "text": "묶음 안의 순서가 곧 구역 번호이므로, 같은 묶음을 받은 클라이언트는 모두 같은 구역에 같은 카테고리를 놓습니다.", "verbatim": true}
+          {"label": "", "text": "묶음 안의 순서가 곧 구역 번호인 셈이라, 같은 묶음을 받은 클라이언트는 모두 같은 구역에 같은 카테고리를 놓습니다.", "verbatim": true}
         ],
         "visuals": [{"kind": "code", "n": 1, "fp": "public void SetCategoryAllArea(CategoryType[] categoryTypes)"}]
       },
@@ -396,8 +396,8 @@
         "points": [
           {
             "label": "문제",
-            "text": "클라이언트마다 구역마다 아이템이 9개까지만 놓이고 나머지 매대는 비어 있었고, 같은 아이템이 클라이언트마다 다른 위치에 떴습니다.",
-            "verbatim": true
+            "text": "클라이언트마다 구역마다 아이템이 9개까지만 놓이고 나머지 매대가 비는 문제와, 같은 아이템이 클라이언트마다 다른 위치에 뜨는 문제가 남아 있었습니다.",
+            "verbatim": false
           },
           {
             "label": "원인 (클라이언트)",
@@ -416,7 +416,7 @@
         "title": {"text": "3.5 같은 물건은 먼저 집은 한 명만", "verbatim": true},
         "lead": null,
         "sectionPath": ["3. 마트 아이템을 모두에게 똑같이 놓기", "3.5 같은 물건은 먼저 집은 한 명만"],
-        "points": [{"label": "", "text": "클라이언트는 집으려 한다는 요청만 보내고, 누가 가져갈지는 서버가 정합니다.", "verbatim": true}],
+        "points": [{"label": "", "text": "마트에서 같은 물건을 여러 명이 거의 동시에 집으면 한 명만 가져가야 하므로, 클라이언트는 집으려 한다는 요청만 보내고 누가 가져갈지는 서버가 정합니다.", "verbatim": true}],
         "visuals": [
           {
             "kind": "image",
@@ -436,7 +436,7 @@
         "lead": null,
         "sectionPath": ["3. 마트 아이템을 모두에게 똑같이 놓기", "3.5 같은 물건은 먼저 집은 한 명만"],
         "points": [
-          {"label": "", "text": "클라이언트는 집으려 한다는 요청만 보내고, 누가 가져갈지는 서버가 정합니다.", "verbatim": true},
+          {"label": "", "text": "마트에서 같은 물건을 여러 명이 거의 동시에 집으면 한 명만 가져가야 하므로, 클라이언트는 집으려 한다는 요청만 보내고 누가 가져갈지는 서버가 정합니다.", "verbatim": true},
           {"label": "", "text": "먼저 등록한 요청만 성공하고, 늦게 온 요청은 무시합니다.", "verbatim": true}
         ],
         "visuals": [{"kind": "code", "n": 1, "fp": "case Protocol.InteractionType.ItemHoldQuery:"}]
@@ -510,7 +510,7 @@
         "title": {"text": "4.4 규칙의 빈틈을 서버에서 막기", "verbatim": true},
         "lead": null,
         "sectionPath": ["4. 고민과 선택", "4.4 규칙의 빈틈을 서버에서 막기"],
-        "points": [{"label": "", "text": "클라이언트는 버튼을 누른 사실만 보내고, 집계와 판정은 모두 서버가 합니다.", "verbatim": true}],
+        "points": [{"label": "", "text": "클라이언트는 버튼을 누른 사실만 보내고 집계와 판정은 모두 서버가 하기 때문에, 위의 경우가 생겨도 모든 클라이언트가 같은 결과를 받습니다.", "verbatim": true}],
         "visuals": [{"kind": "table", "n": 1, "fp": "생기는 경우|서버의 처리"}]
       },
       {
@@ -582,9 +582,9 @@
         "lead": {"text": "고른 물건을 키워드와 연관 지어 설명할 때의 짜릿함을 플레이어에게 주는 것이 목표였습니다.", "verbatim": true},
         "sectionPath": ["1. 개요"],
         "points": [
-          {"label": "", "text": "물건을 고르고 설명하는 라이어 게임입니다.", "verbatim": true},
+          {"label": "", "text": "물건을 고르고 설명하는 3~4인 라이어 게임으로, 마트에서 고른 물건을 장르에 맞는 키워드(라이어는 다른 키워드)와 연관 지어 소개합니다.", "verbatim": true},
           {"label": "", "text": "제가 맡은 부분은 서버입니다.", "verbatim": true},
-          {"label": "", "text": "클라이언트에서는 서버가 보낸 마트 아이템 데이터를 받아 매대에 배치하는 부분과, 그 데이터를 읽는 구조를 만들었습니다.", "verbatim": true}
+          {"label": "", "text": "클라이언트 쪽에서 만든 것은 서버가 보낸 마트 아이템 데이터를 받아 매대에 배치하는 부분과, 그 데이터를 읽는 구조입니다.", "verbatim": true}
         ],
         "visuals": [
           {
@@ -616,7 +616,7 @@
         "title": {"text": "팀과 내 역할", "verbatim": true},
         "lead": null,
         "sectionPath": ["1. 개요", "팀과 내 역할"],
-        "points": [{"label": "", "text": "서버 저장소의 커밋 219개 중 215개가 제 커밋입니다.", "verbatim": true}],
+        "points": [{"label": "", "text": "서버 저장소의 커밋 219개 중 215개가 제 커밋이고, 기능 하나, 버그 하나 단위로 작게 나눠 올렸습니다.", "verbatim": true}],
         "visuals": [{"kind": "table", "n": 1, "fp": "팀원|담당"}, {"kind": "table", "n": 2, "fp": "영역|만든 것"}]
       },
       {
@@ -629,7 +629,7 @@
         "sectionPath": ["2. 시스템 구조", "2.1 전체 구조"],
         "points": [
           {"label": "", "text": "방 코드 하나로 매칭하고, 방마다 독립된 GameManager와 FSM을 가집니다.", "verbatim": true},
-          {"label": "", "text": "방마다 하나의 게임 흐름이 존재한다고 생각했기 때문에 이렇게 나눴습니다.", "verbatim": true}
+          {"label": "", "text": "이렇게 나눈 것은 방마다 하나의 게임 흐름이 존재한다고 생각했기 때문입니다.", "verbatim": true}
         ],
         "visuals": [{"kind": "mermaid", "n": 1, "fp": "flowchart LR"}]
       },
@@ -642,7 +642,7 @@
         "lead": null,
         "sectionPath": ["2. 시스템 구조", "2.2 시간으로 진행하는 상태 22개"],
         "points": [
-          {"label": "", "text": "클라이언트는 받은 상태대로 화면만 바꿉니다.", "verbatim": true},
+          {"label": "", "text": "클라이언트는 받은 상태대로 화면만 바꿉니다.", "verbatim": false},
           {
             "label": "",
             "text": "상태마다 반복되는 시간 재기와 다음 상태로 넘기기는 부모 BaseGameTurnState 한 곳에 모으고, 상태 22개는 자기 할 일과 다음 상태만 선언하게 만들었습니다.",
@@ -697,7 +697,7 @@
             "text": "클라이언트 쪽에서 쓰는 해석 매니저(ParseNetworkManager.cs)는 제가 만들어 클라이언트 팀에 전달했습니다.",
             "verbatim": true
           },
-          {"label": "", "text": "그래서 클라이언트 팀은 필요한 이벤트만 구독하면 됩니다.", "verbatim": true},
+          {"label": "", "text": "이 매니저가 봉투를 받으면 상태 종류로 나눠 Parameter를 풀고 상태마다 이벤트 하나를 부르기 때문에, 클라이언트 팀은 필요한 이벤트만 구독하면 됩니다.", "verbatim": true},
           {"label": "", "text": "전달할 때는 파일과 함께 사용법을 같이 남겼고, 서버가 새 메시지를 추가하면 이 파일을 다시 갱신해 전달했습니다.", "verbatim": true}
         ],
         "visuals": [{"kind": "code", "n": 2, "fp": "// 상태마다 이벤트 하나 (모두 남은 시간 · 사이클 · 라운드가 앞에)"}]
@@ -723,7 +723,7 @@
         "sectionPath": ["3. 마트 아이템을 모두에게 똑같이 놓기", "3.1 서버가 뽑고, ID 묶음만 보낸다"],
         "points": [
           {"label": "", "text": "서버와 클라이언트가 같은 TSV 표를 갖고, 서버는 ID만 보냅니다.", "verbatim": true},
-          {"label": "", "text": "그래서 메시지가 작고, 표를 바꾸면 양쪽이 같은 데이터를 봅니다.", "verbatim": true},
+          {"label": "", "text": "클라이언트가 받은 ID로 자기 표에서 이름·그림을 찾기 때문에 메시지가 작고, 표를 바꾸면 양쪽이 같은 데이터를 봅니다.", "verbatim": true},
           {
             "label": "",
             "text": "마트에 들어가는 상태(MartEnterState)가 되면, 서버는 이번 라운드의 카테고리마다 아이템을 무작위로 뽑아 카테고리와 ID 목록을 짝지은 묶음으로 보냅니다.",
@@ -746,7 +746,7 @@
             "text": "클라이언트 마트 부분의 데이터 로드는 클라이언트 담당자와 이야기해 허락을 구한 뒤 제가 기초 구조를 짜고 직접 수정했습니다.",
             "verbatim": false
           },
-          {"label": "", "text": "묶음 안의 순서가 곧 구역 번호이므로, 같은 묶음을 받은 클라이언트는 모두 같은 구역에 같은 카테고리를 놓습니다.", "verbatim": true}
+          {"label": "", "text": "묶음 안의 순서가 곧 구역 번호인 셈이라, 같은 묶음을 받은 클라이언트는 모두 같은 구역에 같은 카테고리를 놓습니다.", "verbatim": true}
         ],
         "visuals": [{"kind": "code", "n": 1, "fp": "public void SetCategoryAllArea(CategoryType[] categoryTypes)"}]
       },
@@ -783,8 +783,8 @@
         "points": [
           {
             "label": "문제",
-            "text": "클라이언트마다 구역마다 아이템이 9개까지만 놓이고 나머지 매대는 비어 있었고, 같은 아이템이 클라이언트마다 다른 위치에 떴습니다.",
-            "verbatim": true
+            "text": "클라이언트마다 구역마다 아이템이 9개까지만 놓이고 나머지 매대가 비는 문제와, 같은 아이템이 클라이언트마다 다른 위치에 뜨는 문제가 남아 있었습니다.",
+            "verbatim": false
           },
           {
             "label": "원인 (클라이언트)",
@@ -803,7 +803,7 @@
         "title": {"text": "3.5 같은 물건은 먼저 집은 한 명만", "verbatim": true},
         "lead": null,
         "sectionPath": ["3. 마트 아이템을 모두에게 똑같이 놓기", "3.5 같은 물건은 먼저 집은 한 명만"],
-        "points": [{"label": "", "text": "클라이언트는 집으려 한다는 요청만 보내고, 누가 가져갈지는 서버가 정합니다.", "verbatim": true}],
+        "points": [{"label": "", "text": "마트에서 같은 물건을 여러 명이 거의 동시에 집으면 한 명만 가져가야 하므로, 클라이언트는 집으려 한다는 요청만 보내고 누가 가져갈지는 서버가 정합니다.", "verbatim": true}],
         "visuals": [
           {
             "kind": "image",
@@ -823,7 +823,7 @@
         "lead": null,
         "sectionPath": ["3. 마트 아이템을 모두에게 똑같이 놓기", "3.5 같은 물건은 먼저 집은 한 명만"],
         "points": [
-          {"label": "", "text": "클라이언트는 집으려 한다는 요청만 보내고, 누가 가져갈지는 서버가 정합니다.", "verbatim": true},
+          {"label": "", "text": "마트에서 같은 물건을 여러 명이 거의 동시에 집으면 한 명만 가져가야 하므로, 클라이언트는 집으려 한다는 요청만 보내고 누가 가져갈지는 서버가 정합니다.", "verbatim": true},
           {"label": "", "text": "먼저 등록한 요청만 성공하고, 늦게 온 요청은 무시합니다.", "verbatim": true}
         ],
         "visuals": [{"kind": "code", "n": 1, "fp": "case Protocol.InteractionType.ItemHoldQuery:"}]
@@ -896,7 +896,7 @@
         "title": {"text": "4.4 규칙의 빈틈을 서버에서 막기", "verbatim": true},
         "lead": null,
         "sectionPath": ["4. 고민과 선택", "4.4 규칙의 빈틈을 서버에서 막기"],
-        "points": [{"label": "", "text": "클라이언트는 버튼을 누른 사실만 보내고, 집계와 판정은 모두 서버가 합니다.", "verbatim": true}],
+        "points": [{"label": "", "text": "클라이언트는 버튼을 누른 사실만 보내고 집계와 판정은 모두 서버가 하기 때문에, 위의 경우가 생겨도 모든 클라이언트가 같은 결과를 받습니다.", "verbatim": true}],
         "visuals": [{"kind": "table", "n": 1, "fp": "생기는 경우|서버의 처리"}]
       },
       {

@@ -8,4 +8,6 @@
 @media screen {
   body { --accent-fill: var(--accent); }
   .btn.primary, .btn.primary:hover, .skip-link { color: #141414; }
+  /* 작은 안내 글(새 탭 안내·맨 아래 줄)은 흐린 회색(--faint)이면 요약 상자 위에서 대비 3.8이라 보통 회색으로 */
+  .newtab-note, .doc-foot { color: var(--muted); }
 }

@@ -55,3 +55,13 @@
 .pi-ai.no { border: 1.5px solid var(--ink); color: var(--ink); }
 .pi-ai.yes { background: var(--accent-soft); color: var(--accent-ink); border: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent); }
 .pi-badges .pi-note { border: 1.5px dashed var(--muted); color: var(--muted); font-weight: 700; }
+
+/* ⑧ 새 메인 페이지 테마(2026-12-10): 프로젝트 색을 어둡게 바꾸지 않고 그대로 칠하고, 그 위 글자를 어둡게.
+      렌더러는 칠 위 글자를 흰색으로 정하고 칠을 흰 글자 대비 4.5:1까지 어둡게 만듦(주황 → 갈색).
+      메인 페이지는 밝은 칠 + 어두운 글자라, 장면 안에서 칠 색과 글자색을 다시 정함.
+      프로젝트 색(theme/project-marks.js) 위 #141414 대비: 하이브 7.2 · 시장에 가면 9.1 · 냥코 10.2 · 하늘 파랑 6.3 */
+.pf-scene { --accent-fill: var(--accent); --glow: var(--accent); --on-fill: #141414; }
+.pf-scene .labelchip.accent, .pf-scene .badge.team, .pf-scene .btnlink.primary, .pf-scene .ph,
+.pf-scene .toc-list .n, .pf-scene .ncard .num, .pf-scene .pi-mark { color: var(--on-fill); }
+/* 강조색이 옅게 깔린 주 링크 카드(상세 문서): 보조 글자 대비가 4.5 아래(4.3)라 본문 색으로 한 단 밝게 */
+.pf-scene .lcard.primary .lc-k, .pf-scene .lcard.primary .url { color: var(--body); }

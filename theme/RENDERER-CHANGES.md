@@ -37,3 +37,10 @@
    - md를 쓰는 규칙(제목 줄 `### 이름 · 인원 · 기간`, 프로젝트 목록의 마지막 줄 = 기술 칩 등)은 `resume.html` 머리 주석에 있습니다. 규칙에 안 맞는 부분은 보통 글로 그리고 `PFResume.report().unparsed`에 남깁니다.
    - 포트폴리오 페이지의 버튼은 렌더러를 고치지 않고 `profile.md`의 `기타 링크`로 답니다(`data/portfolio.json`의 `profile.links`).
    - 내용을 고칠 곳은 `about/*.md`입니다. 초안과 회사별 판은 비공개 레포 `resume/`에 있습니다.
+8. **새 메인 페이지 테마(2026-12-10)** — 어두운 종이 · 프로젝트 색 · 밝은 칠 위 어두운 글자. 계획과 검수는 비공개 레포 `local/theme-align-plan.md`
+   - 색 값: `theme/theme.css`(바탕·글자·하늘 파랑 기본 강조색), `theme/project-marks.js`의 `color`(프로젝트 색). 둘 다 `theme/`라 업데이트가 건드리지 않습니다.
+   - 프로젝트 색은 `project-marks.js`가 슬라이드·상세 문서 주소(`?p=<폴더>`)를 보고 `<html>`에 `--t-accent`를 직접 적어서 바뀝니다. `assets/`의 JS는 고치지 않았습니다.
+   - `doc.html`: `assets/common.js` 줄 위에 `<script src="theme/project-marks.js"></script>`, `theme/theme.css` 줄 바로 뒤에 `<link rel="stylesheet" href="theme/doc-polish.css" />`
+   - `project.html`은 3번의 `project-marks.js` 줄과 1번의 `deck-polish.css` 줄이 있으면 됩니다(칠 위 글자 규칙은 `deck-polish.css` ⑧).
+   이것이 없으면 슬라이드·상세 문서가 하늘 파랑 한 색이 되고, 칠이 어두워지며 그 위 글자가 흰색이 됩니다.
+   - `custom/index.html`(공개 메인, `/portfolio-custom` 결과): `--accent-ink`를 검정 대신 제목 글자(`--ink`)와 섞고, `--on-accent: var(--bg)`. 어두운 테마에서 강조 글자·버튼 글자가 읽히게 한 것입니다. `/portfolio-custom`으로 다시 만들면 새 페이지에서 확인합니다.

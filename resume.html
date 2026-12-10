@@ -8,7 +8,7 @@
 <!-- 이 레포에서 더한 페이지(템플릿에 없음 → /portfolio-update가 덮어쓰지 않음): 이력서·자기소개서.
      resume.html = 이력서(about/이력서.md), resume.html?d=letter = 자기소개서(about/자기소개서.md).
      내용은 md에만 있고, 이 페이지는 md의 쓰는 규칙(아래 「md 규칙」)을 읽어 화면 부품으로 그립니다. 규칙에 안 맞는 부분은 보통 글로 그리고 PFResume.report()에 남깁니다.
-     디자인 값은 첫 화면(custom/index.html)과 같은 토큰 + theme/theme.css. 인쇄 = 보고 있는 문서 하나가 A4로. 기록: theme/RENDERER-CHANGES.md 7.
+     디자인 값은 새 메인 페이지 시안(어두운 종이 · 노랑 형광펜 · 프로젝트 색 · 글자 13/15/20/32/56)과 같은 토큰 + theme/theme.css의 바탕·글자. 인쇄 = 보고 있는 문서 하나가 A4로. 기록: theme/RENDERER-CHANGES.md 7.
 
      md 규칙 — 이력서
        # 이름 / 그다음 문단 = "역할 · 한 줄 정체성" / 그다음 목록 = "이름: 값"(연락처)
@@ -21,14 +21,16 @@
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <style>
   :root {
-    --bg: var(--t-bg, #F5F5F7); --surface: var(--t-surface, #FFFFFF); --ink: var(--t-ink, #1D1D1F); --body: var(--t-body, #424245);
-    --muted: var(--t-muted, #6E6E73); --line: var(--t-line, #D2D2D7); --line-2: var(--t-line-2, #AEAEB2);
-    --accent: var(--t-accent, #2F6FEB); --accent-ink: color-mix(in srgb, var(--accent) 70%, #000); --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface));
-    --radius: var(--t-radius, 20px); --radius-in: calc(var(--radius) * .6); --pill: var(--t-pill, 999px);
+    --bg: var(--t-bg, #121417); --surface: var(--t-surface, #1F2329); --ink: var(--t-ink, #F3F1EA); --body: var(--t-body, #C9CCD1);
+    --muted: var(--t-muted, #8A9099); --line: var(--t-line, #2F353D); --line-2: var(--t-line-2, #48505A);
+    /* 강조 = 메인의 형광펜 노랑(역할 라벨·주 버튼과 같은 쓰임). 테마의 강조색(하늘 파랑)은 쓰지 않음. 노랑 칠 위 글자는 어둡게 */
+    --accent: #FFD23F; --accent-ink: var(--accent); --accent-soft: color-mix(in srgb, var(--accent) 10%, var(--surface)); --on-accent: #1B1B1B;
+    --marker: rgb(255 210 63 / .38);
+    --radius: var(--t-radius, 16px); --radius-in: calc(var(--radius) * .6); --pill: var(--t-pill, 999px);
     --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
-    --display: var(--t-display, 'Inter'), var(--sans); --mono: 'D2Coding', Consolas, monospace;
-    --wrap: 1120px; --nav-h: 52px; --side: 200px;
-    color-scheme: var(--t-scheme, light);
+    --display: var(--sans); --mono: 'D2Coding', Consolas, monospace;
+    --wrap: 1200px; --nav-h: 56px; --side: 200px;
+    color-scheme: var(--t-scheme, dark);
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word; }
@@ -39,40 +41,45 @@
   .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
   .print-only { display: none; }
 
-  /* 글자 단계(첫 화면과 같음) */
-  .eyebrow { font-family: var(--display); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); }
-  .t-hero { font-size: clamp(44px, 7.2vw, 76px); font-weight: 800; line-height: 1.06; letter-spacing: -.035em; }
-  .t-h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 800; line-height: 1.2; letter-spacing: -.025em; }
-  .t-h3 { font-size: 19px; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; }
-  .t-body { font-size: 16px; line-height: 1.75; color: var(--body); }
-  .t-sub { font-size: 14.5px; line-height: 1.65; color: var(--body); }
-  .label { font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: var(--muted); }
+  /* 글자 단계(메인 페이지와 같은 13 · 15 · 20 · 32 · 56) */
+  .eyebrow { font-family: var(--display); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); }
+  .t-hero { font-size: clamp(40px, 6vw, 56px); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
+  .t-h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
+  .t-h3 { font-size: 20px; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; }
+  .t-body { font-size: 15px; line-height: 1.75; color: var(--body); }
+  .t-sub { font-size: 15px; line-height: 1.7; color: var(--body); }
+  .label { font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--muted); }
+  .mark { background: linear-gradient(transparent 58%, var(--marker) 58%, var(--marker) 92%, transparent 92%); }   /* 메인의 형광펜 밑줄 */
 
   /* 머리 막대 */
   .nav { position: sticky; top: 0; z-index: 20; height: var(--nav-h); background: color-mix(in srgb, var(--bg) 78%, transparent);
          backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
   .nav .wrap { height: 100%; display: flex; align-items: center; gap: 22px; }
-  .nav a { font-size: 13.5px; font-weight: 600; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .nav a { font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; white-space: nowrap; }
   .nav a:hover, .nav a[aria-current="page"] { color: var(--ink); }
+  .nav a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); padding: 4px 0; }
   .nav .me { font-size: 15px; font-weight: 800; color: var(--ink); margin-right: auto; }
+  .nav .me span { color: var(--muted); font-weight: 500; margin-left: 8px; font-size: 13px; }
+  @media (max-width: 559.98px) { .nav .me span { display: none; } .nav .wrap { gap: 14px; } }
 
   /* 버튼 · 칩 */
   .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: var(--pill); border: 1px solid var(--line-2);
-         font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--ink); text-decoration: none; transition: background .15s, border-color .15s, color .15s; }
+         font-size: 15px; font-weight: 700; line-height: 1.2; color: var(--ink); text-decoration: none; transition: background .15s, border-color .15s, color .15s; }
   .btn:hover { border-color: var(--accent-ink); color: var(--accent-ink); background: var(--accent-soft); }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .tag { display: inline-block; padding: 3px 11px; border-radius: var(--pill); border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--body); background: var(--surface); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn.primary:hover { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .tag { display: inline-block; padding: 3px 11px; border-radius: var(--pill); border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--body); background: var(--surface); }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { display: inline-block; padding: 2px 10px; border-radius: var(--pill); font-size: 12.5px; font-weight: 700; white-space: nowrap;
+  .chip { display: inline-block; padding: 2px 10px; border-radius: var(--pill); font-size: 13px; font-weight: 700; white-space: nowrap;
           background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-ink); }
   .num { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 26px; padding: 0 8px; border-radius: var(--pill);
-         background: var(--accent); color: #fff; font-family: var(--display); font-size: 13px; font-weight: 800; }
+         background: var(--accent); color: var(--on-accent); font-family: var(--mono); font-size: 13px; font-weight: 800; }
   .card { background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 60%, transparent); border-radius: var(--radius); }
 
   /* 공통 조각 */
   .hero { padding: clamp(56px, 8vw, 96px) 0 clamp(40px, 5vw, 56px); }
   .hero .role { margin-top: 18px; }
-  .hero .ident { margin-top: 10px; font-size: clamp(20px, 2.4vw, 26px); font-weight: 700; letter-spacing: -.015em; line-height: 1.4; }
+  .hero .ident { margin-top: 12px; font-size: 20px; font-weight: 700; letter-spacing: -.015em; line-height: 1.4; }
   .hero .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
   .sec { padding: clamp(48px, 6vw, 80px) 0; border-top: 1px solid var(--line); }
   .sec-head { margin-bottom: 28px; }
@@ -83,6 +90,11 @@
   .pj-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
   .pj-head .t-h3 { margin-right: auto; }
   .pj .desc { margin-top: 10px; }
+  /* 프로젝트 색(메인 페이지와 같은 값). 메인에 색이 없는 프로젝트는 회색 */
+  .pj { --c: var(--muted); }
+  .pj .t-h3 { display: flex; align-items: center; gap: 10px; }
+  .pj .t-h3::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  .pj .side .period { color: var(--c); }
   .pj .bul { margin-top: 14px; }
   .pj .tags { margin-top: 16px; }
   .prose p + p { margin-top: 1em; }
@@ -92,7 +104,7 @@
   .row { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: 12px 32px; padding: 24px 0; }
   .row + .row { border-top: 1px solid var(--line); }
   .row:first-child { padding-top: 0; }
-  .side { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .side { font-size: 15px; font-weight: 700; color: var(--ink); }
   .side .chip { margin-top: 8px; }
   .side .sub { display: block; font-weight: 600; color: var(--muted); font-size: 13px; margin-top: 2px; }
   .pj .pj-head { display: block; }
@@ -107,7 +119,12 @@
   @page { size: A4; margin: 14mm 14mm 16mm; }
   @media print {
     body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 13px; }
-    :root { --side: 150px; }
+    /* 인쇄는 흰 종이: 화면의 어두운 값을 밝은 값으로 바꿈. 노랑은 흰 종이에서 읽히지 않아 라벨·번호는 검정, 형광펜 밑줄만 노랑 */
+    :root { --side: 150px; color-scheme: light;
+            --bg: #fff; --surface: #fff; --ink: #1D1D1F; --body: #424245; --muted: #6E6E73; --line: #D2D2D7; --line-2: #AEAEB2;
+            --accent: #1D1D1F; --accent-ink: #1D1D1F; --accent-soft: #F2F2F4; --on-accent: #fff; --marker: rgb(255 210 63 / .55); }
+    .chip { background: #F2F2F4; }
+    .pj .side .period { color: var(--ink); }   /* 프로젝트 색 글자는 흰 종이에서 흐림(대비 2~3) → 검정, 점만 색으로 */
     .row { gap: 6px 20px; }
     .bul { gap: 4px; }
     .pj .bul { margin-top: 8px; }
@@ -170,6 +187,9 @@
     if (cur.trim()) out.push(cur.trim()); return out; };
   const tags = (s) => `<ul class="tags">${splitTop(s).map((t) => `<li class="tag">${esc(t)}</li>`).join('')}</ul>`;
   const isSentence = (s) => /[다요]\.?\s*$/.test(s.trim());
+  // 프로젝트 색: 메인 페이지 시안의 --hive · --sh · --nyan과 같은 값(theme/project-marks.js의 color). 이름 앞부분으로 찾음
+  const PCOLOR = [['하이브 퍼지', '#B58CFF'], ['시장에 가면', '#FF9F5A'], ['냥코 디펜스', '#8BD45A']];
+  const pcolor = (t) => (PCOLOR.find(([k]) => t.startsWith(k)) || [])[1];
   const EN = { '학력 · 교육': 'Education', '학력': 'Education', '교육': 'Education', '기술': 'Skills', '프로젝트': 'Projects', '경력': 'Experience', '자격': 'Certificates' };
   const raw = (nodes, where) => { if (!nodes.length) return ''; report.unparsed.push({ where, tags: nodes.map((n) => n.tagName) });
     return `<div class="raw t-body prose">${nodes.map((n) => n.outerHTML).join('')}</div>`; };
@@ -208,7 +228,8 @@
       ${p.desc.map((d) => `<p class="desc t-sub">${d}</p>`).join('')}
       ${p.items.length ? `<ul class="bul t-sub">${p.items.map((i) => `<li>${i}</li>`).join('')}</ul>` : ''}
       ${p.tech ? tags(p.tech) : ''}`;
-    return `<li class="row pj"><div class="side">${esc(p.period)}${p.team ? `<br><span class="chip">${esc(p.team)}</span>` : ''}</div><div>${body}</div></li>`;
+    const c = pcolor(p.title);
+    return `<li class="row pj"${c ? ` style="--c:${c}"` : ''}><div class="side"><span class="period">${esc(p.period)}</span>${p.team ? `<br><span class="chip">${esc(p.team)}</span>` : ''}</div><div>${body}</div></li>`;
   };
 
   const renderSection = (s) => {
@@ -236,7 +257,7 @@
     const others = extra.filter((n) => n !== ul);
     const btns = contacts.map((c, i) => `<a class="btn${i === 0 ? ' primary' : ''}" href="${esc(c.href)}"${/^http/.test(c.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(c.k)}<span class="print-only">&nbsp;${esc(c.label.replace(/^https?:\/\//, ''))}</span><span class="no-print">${c.k === '이메일' ? ' ' + esc(c.label) : ' ↗'}</span></a>`).join('');
     const hero = `<header class="hero"><p class="eyebrow">Resume</p><h1 class="t-hero" style="margin-top:10px">${esc(doc.title)}</h1>
-      ${role ? `<p class="role"><span class="chip">${role}</span></p>` : ''}${line ? `<p class="ident">${line}</p>` : ''}
+      ${role ? `<p class="role"><span class="chip">${role}</span></p>` : ''}${line ? `<p class="ident"><span class="mark">${line}</span></p>` : ''}
       ${btns ? `<div class="btns">${btns}</div>` : ''}${raw(others, '머리')}</header>`;
     return hero + doc.secs.map(renderSection).join('');
   };
@@ -258,8 +279,11 @@
     const html = kind === 'letter' ? renderLetter(doc) : renderResume(doc);
     main.innerHTML = `<div class="wrap">${html}</div>`;
     linkify(main);
-    if (kind === 'resume') { document.getElementById('me').textContent = doc.title; document.title = `${doc.title} — 이력서`; }
-    else document.title = doc.title;
+    // 머리 띠 이름: 두 탭 모두 포트폴리오 데이터의 이름(전에는 자기소개서 탭에서 "포트폴리오"로 보였음)
+    const me = document.getElementById('me');
+    try { const pf = await (await fetch('data/portfolio.json', { cache: 'no-cache' })).json(); if (pf.profile?.name) me.innerHTML = `${esc(pf.profile.name)}<span>이력서 · 자기소개서</span>`; }
+    catch (e) { if (kind === 'resume') me.textContent = doc.title; }
+    document.title = kind === 'resume' ? `${doc.title} — 이력서` : doc.title;
   } catch (e) {
     main.innerHTML = '<div class="wrap"><p class="error">문서를 불러오지 못했습니다. 로컬 서버로 열었는지 확인해 주세요.</p></div>';
     report.errors.push(String(e));

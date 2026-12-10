@@ -25,7 +25,9 @@
     --line: var(--t-line, #D2D2D7);
     --line-2: var(--t-line-2, #AEAEB2);
     --accent: var(--t-accent, var(--accent-data, #2F6FEB));
-    --accent-ink: color-mix(in srgb, var(--accent) 70%, #000);
+    /* 글자용 강조색은 제목 글자 쪽으로 섞음(밝은 테마면 어둡게, 어두운 테마면 밝게) · 칠 위 글자는 바탕색(2026-12-10 어두운 테마) */
+    --accent-ink: color-mix(in srgb, var(--accent) 70%, var(--ink));
+    --on-accent: var(--bg);
     --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface));
     --radius: var(--t-radius, 20px);
     --radius-in: calc(var(--radius) * .6);
@@ -131,7 +133,7 @@
          transition: background .15s, border-color .15s, color .15s; }
   .btn:hover { border-color: var(--accent-ink); color: var(--accent-ink); background: var(--accent-soft); }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
-  .btn.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); color: #fff; }
+  .btn.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); color: var(--on-accent, #fff); }
   .tag { display: inline-block; padding: 3px 11px; border-radius: var(--pill); border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--body); }
   .lk { font-size: 14px; font-weight: 700; color: var(--accent-ink); text-decoration: none; white-space: nowrap; }
   .lk:hover { text-decoration: underline; text-underline-offset: 3px; }

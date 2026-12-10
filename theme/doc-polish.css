@@ -1,0 +1,11 @@
+/* ─────────────────────────────────────────────────────────────
+   상세 문서 다듬기 (theme/doc-polish.css) — doc.html이 theme.css 다음에 싣습니다. 2026-12-10
+   새 메인 페이지처럼 프로젝트 색(theme/project-marks.js)을 어둡게 바꾸지 않고 그대로 칠하고, 그 위 글자를 어둡게.
+   렌더러(PF.applyTheme)는 칠을 흰 글자 대비 4.5:1까지 어둡게 만들어 <html>에 직접 적으므로(주황 → 갈색),
+   한 단 아래인 <body>에서 다시 정합니다. 인쇄(흰 종이)는 렌더러의 인쇄용 값을 그대로 씀.
+   /portfolio-update 뒤 다시 넣을 곳은 theme/RENDERER-CHANGES.md
+   ───────────────────────────────────────────────────────────── */
+@media screen {
+  body { --accent-fill: var(--accent); }
+  .btn.primary, .btn.primary:hover, .skip-link { color: #141414; }
+}

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/recheck-after-review.py\"",
+            "timeout": 30,
+            "statusMessage": "검수 턴인지 확인 중"
+          }
+        ]
+      }
+    ]
+  }
+}

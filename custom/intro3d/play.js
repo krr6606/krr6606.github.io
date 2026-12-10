@@ -5,7 +5,7 @@
    → 떨어진 곳에서 그림체로 바뀜 → 카메라가 살짝 물러남 → 끝(A: 그 구도 그대로, "↺ 다시 보기"). 바다·구름은 멈추지 않음.
    브라우저를 켤 때마다 한 번(쿠키 pf_intro3d, 만료 없음). ?once=0 언제나 처음부터, ?still=1 처음부터 끝 장면, ?slow=1 정지 그림 강제.
    이 파일은 페이지 글이 그려진 뒤 custom/index.html이 불러옴(그동안 칸에는 still-0.jpg).
-   잡는 요소: header(머리 막대) · #sig(칸) · #sigbtn · .hero-id(이름 카드 = 충돌체) · #works .eyebrow(세계가 사라지는 곳) */
+   잡는 요소: header(머리 막대) · #sig(칸) · #sigbtn · .hero-id·.proof·.timeline(충돌체. .timeline 아랫면에서 세계가 사라짐) */
 (async () => {
   await document.fonts.ready; // 글꼴이 들어온 뒤의 카드 위치로 잼
   const q = new URLSearchParams(location.search);
@@ -22,7 +22,7 @@
 
   // ── 잼 ───────────────────────────────────────────────────────────
   let L;
-  const fadeAt = () => { const e = document.querySelector('#works .eyebrow') || document.getElementById('works'); return e ? e.getBoundingClientRect().top + scrollY : Infinity; };
+  const fadeAt = () => { const e = document.querySelector('.timeline'); return e ? e.getBoundingClientRect().bottom + scrollY : Infinity; }; // '만든 순서' 카드 아랫면
   const measure = () => {
     const R = el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height, el }; };
     const cell = R(sig);
@@ -31,9 +31,10 @@
     cv.style.height = H + 'px';
     W3.resize(W, H, dpr, cell);
     const headerH = document.querySelector('header').getBoundingClientRect().bottom + scrollY;
-    const colliders = [document.querySelector('.hero-id')].filter(Boolean).map(R).filter(r => r.y < H);
-    // 바닥: 칸 바로 아래(시안의 증거 카드 줄 윗면 자리). 세계가 사라지는 곳(다음 절 제목)보다 위
-    const floorY = Math.min(cell.y + cell.h + 14, fadeAt() - 30);
+    const colliders = [document.querySelector('.hero-id'), ...document.querySelectorAll('.proof'), document.querySelector('.timeline')].filter(Boolean).map(R).filter(r => r.y < H);
+    // 바닥: 증거 카드 줄 윗면(카드 사이 틈으로 공이 빠지지 않게 판 하나)
+    const proofs = [...document.querySelectorAll('.proof')].map(e => e.getBoundingClientRect().top + scrollY);
+    const floorY = proofs.length ? Math.min(...proofs) : cell.y + cell.h + 14;
     // 폭은 첫 화면 줄(이름 카드 + 칸) 전체: 좁은 화면에서 공이 칸 왼쪽 끝 밖으로 굴러도 받침(칸 폭만이면 빠져서 끝없이 떨어졌음)
     const row = R(sig.parentElement), floor = { x: row.x, y: floorY, w: row.w, h: 4, floor: true };
     const game = W3.gamePose(0.6, 0), gameEnd = W3.gamePose(0.6, 7);
@@ -73,8 +74,8 @@
     const t2d = iL / 120, tLaunch = 0.9 + t2d, tLand = tLaunch + T, tPaint = 2.0, tEnd = tLand + 2.8;
     return { W, H, dpr, cell, colliders, floor, game, gameEnd, D, B0, trail, hits, p0, P, v0, G, T, tLaunch, tLand, tPaint, tEnd };
   };
-  // 세계는 다음 절 제목 바로 위에서 페이지 색으로 사라짐(글이 밝은 바다 위에 놓이지 않게, 시안 S1)
-  const setFade = () => { const t = fadeAt(), m = `linear-gradient(#000 ${t - 70}px, transparent ${t - 6}px)`; cv.style.maskImage = cv.style.webkitMaskImage = m; };
+  // 세계는 '만든 순서' 카드 바로 아래에서 페이지 색으로 사라짐(글이 밝은 바다 위에 놓이지 않게, 시안 S1)
+  const setFade = () => { const t = fadeAt(), m = `linear-gradient(#000 ${t - 30}px, transparent ${t + 70}px)`; cv.style.maskImage = cv.style.webkitMaskImage = m; };
   L = measure(); setFade();
 
   // ── 충돌체 상자(카드 바깥 4.5px의 얇은 선, 글자를 덮지 않음) ─────────────────

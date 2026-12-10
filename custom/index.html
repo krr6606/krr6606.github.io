@@ -3,790 +3,604 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>포트폴리오</title>
-<!-- 직접 생성 모드(/portfolio-custom) 결과 — 포트폴리오 문서(../index.html)와 같은 데이터, 다른 배치.
-     데이터: ../data/portfolio.json · ../data/projects/<id>.json (fetch) · 문구: ../theme/strings.tsv · 색·모양·영문 글꼴: ../theme/theme.css
-     배치: ../theme/layout.json(벤토 · 격자 · 줄 목록). 발표 덱은 ../project.html?p=<id>, 상세 기술문서는 ../doc.html?p=<id>
-     첫 화면 3D 장면: intro3d/(world.js = three.js 0.170 + 장면, play.js = 재생, 정지 그림 2장, LICENSE-three.txt). 시안 _mockup/intro3d.html 3판에서 옮김(2026-12-10)
-     CDN은 버전 고정(Pretendard v1.3.9 · React 18.3.1 · Babel standalone 7.24.7) + Tailwind CDN -->
+<title>김민성 · 포트폴리오</title>
+<meta name="description" content="김민성 포트폴리오 — AI를 의도대로 쓰고, 문제의 원인을 찾아내는 개발자. 하이브 퍼지 · 시장에 가면 · 냥코 디펜스" />
+<!-- 메인 포트폴리오 페이지(/portfolio-custom). 시안 _mockup/intro3d.html(3판, F12 구름, 끝 처리 A)을 통째로 옮김(2026-12-11, 사용자가 1안을 고름).
+     글은 이 파일에 고정(data/를 읽지 않음, /portfolio-build로 바뀌지 않음). 글의 숫자·문장은 src/<프로젝트>/기술문서.md와 profile.md에서 대조함.
+     첫 화면 3D: intro3d/(world.js = three.js 0.170 + 장면, play.js = 재생, 정지 그림 2장, LICENSE-three.txt). 이미지는 ../src/<프로젝트>/images 그대로.
+     제출 PDF는 인쇄용 페이지(../index.html?classic=1). -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
-<link rel="stylesheet" href="../theme/theme.css" />
-<script src="../theme/project-marks.js"></script>
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = { theme: { extend: { screens: { md: '760px' } } } };
-</script>
 <style>
-  :root {
-    --bg: var(--t-bg, #F5F5F7);
-    --surface: var(--t-surface, #FFFFFF);
-    --ink: var(--t-ink, #1D1D1F);
-    --body: var(--t-body, #424245);
-    --muted: var(--t-muted, #6E6E73);
-    --line: var(--t-line, #D2D2D7);
-    --line-2: var(--t-line-2, #AEAEB2);
-    --accent: var(--t-accent, var(--accent-data, #2F6FEB));
-    /* 글자용 강조색은 제목 글자 쪽으로 섞음(밝은 테마면 어둡게, 어두운 테마면 밝게) · 칠 위 글자는 바탕색(2026-12-10 어두운 테마) */
-    --accent-ink: color-mix(in srgb, var(--accent) 70%, var(--ink));
-    --on-accent: var(--bg);
-    --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface));
-    --radius: var(--t-radius, 20px);
-    --radius-in: calc(var(--radius) * .6);
-    --pill: var(--t-pill, 999px);
-    --shadow: var(--t-shadow, rgb(20 22 30 / .08));
-    --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
-    --display: var(--t-display, 'Inter'), var(--sans);
-    --mono: 'D2Coding', Consolas, monospace;
-    --wrap: 1120px;
-    --nav-h: 52px;
-    color-scheme: var(--t-scheme, light);
-  }
-  /* 스크롤 색 전환: 색 변수를 등록해 두면 값이 바뀔 때 부드럽게 넘어감(../theme/project-colors.json의 프로젝트 색) */
-  @property --bg { syntax: '<color>'; inherits: true; initial-value: #F5F5F7; }
-  @property --surface { syntax: '<color>'; inherits: true; initial-value: #FFFFFF; }
-  @property --ink { syntax: '<color>'; inherits: true; initial-value: #1D1D1F; }
-  @property --body { syntax: '<color>'; inherits: true; initial-value: #424245; }
-  @property --muted { syntax: '<color>'; inherits: true; initial-value: #6E6E73; }
-  @property --line { syntax: '<color>'; inherits: true; initial-value: #D2D2D7; }
-  @property --accent { syntax: '<color>'; inherits: true; initial-value: #2F6FEB; }
-  :root { transition: --bg .9s ease, --surface .9s ease, --ink .9s ease, --body .9s ease, --muted .9s ease, --line .9s ease, --accent .9s ease; }
-  .backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-  .backdrop img { position: absolute; inset: -60px; width: calc(100% + 120px); height: calc(100% + 120px); object-fit: cover;
-                  filter: blur(56px) saturate(1.25); opacity: 0; transform: scale(1.06); transition: opacity 1.1s ease, transform 6s ease; }
-  .backdrop img.on { opacity: var(--bd-op, .2); transform: scale(1); }
-  .backdrop::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 0%, transparent 0%, var(--bg) 78%); }
+:root{
+  --bg:#121417; --paper:#191c21; --card:#1f2329; --card-2:#262b32;
+  --ink:#F3F1EA; --body:#C9CCD1; --muted:#8A9099; --line:#2F353D;
+  --marker:#FFD23F; --pen:#FF5C5C; --ok:#5BE3A1;
+  --hive:#B58CFF; --sh:#FF9F5A; --nyan:#8BD45A;
+  --sans:'Pretendard',-apple-system,'Segoe UI','Noto Sans KR',sans-serif;
+  --mono:'D2Coding','JetBrains Mono',Consolas,monospace;
+  --hand:'Gaegu','Nanum Pen Script',var(--sans);
+  /* 글자 단계 5개 */
+  --fs-s:13px; --fs-b:15px; --fs-m:20px; --fs-l:32px; --fs-xl:56px;
+  --wrap:1200px; --gap:14px; --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{background:var(--bg);color:var(--body);font:400 var(--fs-b)/1.65 var(--sans);-webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+b,strong{color:var(--ink);font-weight:700}
+code{font:500 .92em var(--mono);color:var(--ink);background:rgb(255 255 255 / .07);padding:1px 5px;border-radius:5px}
 
-  /* 프로젝트 모음: 대표 사진 카드 + 아래 작은 사진 줄(가로 스크롤) */
-  .works { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  @media (min-width: 560px) { .works { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 980px) { .works { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .work-cover { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--radius-in); background: var(--bg); }
-  .work-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
-  .work-cover:hover img, .work-cover:focus-visible img { transform: scale(1.04); }
-  .work-cover .hint { position: absolute; left: 10px; bottom: 10px; padding: 5px 11px; border-radius: var(--pill); font-size: 12.5px; font-weight: 700;
-                      background: rgb(0 0 0 / .62); color: #fff; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s; }
-  .work-cover:hover .hint, .work-cover:focus-visible .hint { opacity: 1; transform: none; }
-  .strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: thin; }
-  .strip a { flex: 0 0 auto; width: 96px; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; scroll-snap-align: start;
-             border: 1px solid var(--line); transition: border-color .15s, transform .15s; }
-  .strip a:hover, .strip a:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
-  .strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-  /* 표시한 프로젝트(MARK): 프로젝트 색 테두리 + 사진 위 띠. 순서는 그대로 두고 눈에만 띄게 */
-  .card.marked { border: 2px solid var(--mk, var(--accent)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--mk, var(--accent)) 14%, transparent); }
-  .mark-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: var(--pill); font-size: 12.5px; font-weight: 800;
-               background: var(--mk, var(--accent)); color: #141414; letter-spacing: .01em; }   /* 밝은 프로젝트 색 위 어두운 글자 */
-  .work-cover .mark-chip { position: absolute; left: 10px; top: 10px; box-shadow: 0 2px 10px rgb(0 0 0 / .25); }
-  /* AI 사용 표시: 직접 작성 = 테두리만, AI 활용 = 옅은 칠 */
-  .ai-chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border-radius: var(--pill); font-size: 12px; font-weight: 800; white-space: nowrap; }
-  .ai-chip.no { border: 1.5px solid var(--ink); color: var(--ink); }
-  .ai-chip.note { border: 1.5px dashed var(--muted); color: var(--muted); white-space: normal; }
-  .ai-chip.yes { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-ink); border: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent); }
-  .kind { display: inline-block; padding: 1px 8px; border-radius: var(--pill); border: 1px solid var(--line); font-size: 12px; font-weight: 700; color: var(--muted); }
+/* ── 손그림 공통 ───────────────────────────── */
+.doodle{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.doodle path,.doodle ellipse,.doodle circle,.doodle line,.doodle polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset var(--d,.9s) cubic-bezier(.6,.1,.3,1) var(--delay,0s)}
+.in .draw{stroke-dashoffset:0}
+.hand{font-family:var(--hand);font-weight:700;letter-spacing:-.01em}
+.pop{opacity:0;transform:translateY(4px) rotate(var(--rot,-2deg));transition:opacity .4s var(--delay,0s),transform .4s var(--delay,0s)}
+.in .pop{opacity:1;transform:translateY(0) rotate(var(--rot,-2deg))}
+.mark{background:linear-gradient(transparent 58%,rgb(255 210 63 / .38) 58%, rgb(255 210 63 / .38) 92%,transparent 92%);background-size:0 100%;background-repeat:no-repeat;transition:background-size .9s cubic-bezier(.6,.1,.3,1) .3s}
+.in .mark,.mark.in{background-size:100% 100%}
 
-  html { scroll-behavior: smooth; }
-  body { font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.6;
-         -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word; }
-  :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: 6px; }
-  code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft); color: var(--accent-ink);
-         padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+/* ── 머리 띠 ───────────────────────────── */
+header{position:sticky;top:0;z-index:20;background:rgb(18 20 23 / .86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:20px;height:56px}
+.brand{font-weight:800;color:var(--ink);font-size:var(--fs-b);white-space:nowrap;flex-shrink:0}
+.brand span{color:var(--muted);font-weight:500;margin-left:8px;font-size:var(--fs-s)}
+header nav{margin-left:auto;display:flex;gap:4px;font-size:var(--fs-s)}
+header nav a{padding:6px 10px;border-radius:8px;color:var(--body)}
+header nav a:hover{background:var(--card);color:var(--ink)}
+header nav .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+header .cta{margin-left:8px;padding:7px 14px;border-radius:999px;background:var(--marker);color:#1b1b1b;font-weight:700;font-size:var(--fs-s)}
 
-  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
-  .sec { padding: clamp(56px, 8vw, 96px) 0; scroll-margin-top: var(--nav-h); }
-  .sec + .sec, [data-pid] > .sec:first-child, main > [data-pid] + .sec { border-top: 1px solid var(--line); }
-  .sec.tight { padding-top: 0; border-top: 0; }
+/* ── 첫 화면 ───────────────────────────── */
+.hero{padding:28px 0 14px}
+.hero-grid{display:grid;grid-template-columns:5fr 7fr;gap:var(--gap)}
+.hero-id{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:30px 30px 26px;display:flex;flex-direction:column;position:relative}
+.role{font-size:var(--fs-s);font-weight:700;color:var(--marker);letter-spacing:.02em}
+.hero-id h1{font-size:var(--fs-xl);line-height:1.05;color:var(--ink);font-weight:800;letter-spacing:-.03em;margin:8px 0 14px}
+.hero-id h1 small{font-size:var(--fs-b);font-weight:500;color:var(--muted);letter-spacing:0;margin-left:10px}
+.ident{font-size:var(--fs-m);line-height:1.45;color:var(--ink);font-weight:700;position:relative;display:inline}
+.ident-wrap{position:relative;margin-bottom:16px}
+.intro{font-size:var(--fs-b);color:var(--body)}
+.hero-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:20px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-size:var(--fs-s);font-weight:600;color:var(--ink);background:var(--card)}
+.btn:hover{border-color:var(--muted)}
+.btn.main{background:var(--marker);color:#1b1b1b;border-color:var(--marker)}
 
-  /* 글자 단계: 큰 제목 · 절 제목 · 카드 제목 · 본문 · 보조 · 라벨 */
-  .t-hero { font-size: clamp(44px, 7.2vw, 76px); font-weight: 800; line-height: 1.06; letter-spacing: -.035em; }
-  .t-h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; line-height: 1.18; letter-spacing: -.025em; }
-  .t-h3 { font-size: 19px; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; }
-  .t-body { font-size: 16px; line-height: 1.7; color: var(--body); }
-  .t-sub { font-size: 14.5px; line-height: 1.65; color: var(--body); }
-  /* 슬라이드와 같은 읽는 순서: 결론 한 줄(진한 글씨 + 강조색 선) → 라벨 칩이 붙은 근거 */
-  .lead-line { font-size: 15.5px; line-height: 1.6; font-weight: 600; color: var(--ink); padding-left: 11px; border-left: 3px solid var(--accent); }
-  .lb-chip { display: inline-block; padding: 1px 9px; border-radius: var(--pill); font-size: 12px; font-weight: 800;
-             background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-ink); white-space: nowrap; }
-  .t-cap { font-size: 13px; line-height: 1.5; color: var(--muted); }
-  .eyebrow { font-family: var(--display); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
-             color: var(--accent-ink); font-variant-numeric: lining-nums; }
-  .label { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+.sig{background:transparent;border:1px solid transparent;border-radius:var(--r);position:relative;overflow:hidden;min-height:380px}
+.sig .sig-art{position:absolute;inset:0}
+.sig .sig-cap{position:absolute;left:18px;bottom:14px;right:18px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.sig .sig-cap p{font-size:var(--fs-s);color:var(--muted);max-width:60%}
+.sig .sig-cap a{font-size:var(--fs-s);color:var(--marker);font-weight:700;white-space:nowrap}
 
-  /* 머리 막대 */
-  .nav { position: sticky; top: 0; z-index: 20; height: var(--nav-h); background: color-mix(in srgb, var(--bg) 78%, transparent);
-         backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px);
-         border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
-  .nav a { font-size: 13.5px; font-weight: 600; color: var(--muted); text-decoration: none; white-space: nowrap; transition: color .15s; }
-  .nav a:hover, .nav a.on { color: var(--ink); }
-  .nav .me { font-size: 15px; font-weight: 800; color: var(--ink); }
-  .nav-scroll { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .nav-scroll::-webkit-scrollbar { display: none; }
+.proofs{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);margin-top:var(--gap)}
+.proof{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;transition:border-color .2s}
+.proof:hover{border-color:var(--c)}
+.proof .num{grid-row:span 2;font:800 30px/1 var(--mono);color:var(--ink);letter-spacing:-.03em;white-space:nowrap}
+.proof .num i{font-style:normal;color:var(--c)}
+.proof .what{font-size:var(--fs-b);font-weight:700;color:var(--ink);line-height:1.35}
+.proof .from{font-size:var(--fs-s);color:var(--muted)}
 
-  /* 카드: 그림자 대신 면 색 차이. 호버는 살짝 떠오르는 정도만 */
-  .card { background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 60%, transparent); border-radius: var(--radius); }
-  .card.lift { transition: transform .22s ease, box-shadow .22s ease; }
-  .card.lift:hover { transform: translateY(-2px); box-shadow: 0 10px 28px -12px var(--shadow), 0 2px 6px -2px var(--shadow); }
-  .card.in { border-radius: var(--radius-in); }
-  .rows > * + * { border-top: 1px solid var(--line); }
+/* ── 성장 선 (프로젝트 목차) ───────────────────────────── */
+.timeline{margin-top:var(--gap);background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px 18px;position:relative}
+.timeline h2{font-size:var(--fs-s);color:var(--muted);font-weight:700;margin-bottom:10px}
+.tl{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;position:relative}
+.tl a{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;position:relative;z-index:1}
+.tl img{width:96px;height:60px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.tl .t{font-weight:700;color:var(--ink);font-size:var(--fs-b);line-height:1.3}
+.tl .s{font-size:var(--fs-s);color:var(--muted);line-height:1.45}
+.tl .ai{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px dashed var(--muted);color:var(--body)}
+.tl .ai.on{border-style:solid;border-color:var(--marker);color:var(--marker)}
+.tl a:hover .t{text-decoration:underline;text-decoration-color:var(--c);text-underline-offset:3px}
 
-  /* 버튼 · 태그 */
-  .btn { display: inline-flex; align-items: center; gap: 4px; padding: 9px 18px; border-radius: var(--pill); border: 1px solid var(--line-2);
-         font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--ink); text-decoration: none; max-width: 100%; overflow-wrap: anywhere;
-         transition: background .15s, border-color .15s, color .15s; }
-  .btn:hover { border-color: var(--accent-ink); color: var(--accent-ink); background: var(--accent-soft); }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
-  .btn.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); color: var(--on-accent, #fff); }
-  .tag { display: inline-block; padding: 3px 11px; border-radius: var(--pill); border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--body); }
-  .lk { font-size: 14px; font-weight: 700; color: var(--accent-ink); text-decoration: none; white-space: nowrap; }
-  .lk:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .num { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 22px; padding: 0 7px; border-radius: var(--pill);
-         background: var(--accent); color: var(--on-accent, #fff); font-family: var(--display); font-size: 11.5px; font-weight: 800; font-variant-numeric: lining-nums; }
+/* ── 프로젝트 ───────────────────────────── */
+.proj{padding:34px 0 8px;border-top:1px solid var(--line);margin-top:26px;--c:var(--hive)}
+.proj-head{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:start;margin-bottom:var(--gap)}
+.pnum{position:relative;width:62px;height:62px;display:grid;place-items:center;font:800 26px/1 var(--mono);color:var(--c)}
+.proj-head h2{font-size:var(--fs-l);line-height:1.15;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.proj-head .tag{font-size:var(--fs-b);color:var(--body);margin-top:6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:var(--fs-s);color:var(--muted)}
+.meta b{color:var(--body);font-weight:600}
+.meta .mine{color:var(--ink)}
+.meta .mine::before{content:'내 역할 ';color:var(--c);font-weight:700}
+.plinks{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:200px}
+.plinks a{white-space:nowrap}
+.plinks a{font-size:var(--fs-s);font-weight:600;padding:7px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink);display:flex;justify-content:space-between;gap:10px}
+.plinks a:hover{border-color:var(--c)}
+.plinks a.main{background:var(--c);color:#141414;border-color:var(--c)}
+.plinks .row{display:flex;gap:6px}.plinks .row a{flex:1;justify-content:center}
 
-  /* 벤토: 프로젝트 소개 = 큰 대표 이미지 + 작은 정보 카드 */
-  .bento { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .cover { overflow: hidden; aspect-ratio: 16 / 9; }   /* 좁은 화면: 그림이 늦게 와도 자리가 밀리지 않게 비율로 자리를 잡음 */
-  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .mini { padding: 16px 18px; }
-  .mini dd { margin-top: 4px; font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--ink); }
-  @media (min-width: 760px) {
-    .bento { grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); }
-    .bento.nocover { grid-template-columns: minmax(0, 1fr); }
-    .cover { aspect-ratio: auto; min-height: 280px; position: relative; }   /* 넓은 화면: 오른쪽 정보 카드 높이에 맞춰 채움 */
-    .cover img { position: absolute; inset: 0; }
-    .bento .wide { grid-column: 1 / -1; }
-  }
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gap)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;position:relative}
+.card .pad{padding:16px 18px}
+.card h3{font-size:var(--fs-m);line-height:1.35;color:var(--ink);font-weight:800;letter-spacing:-.01em}
+.card h4{font-size:var(--fs-b);color:var(--ink);font-weight:700;line-height:1.4}
+.card p{font-size:var(--fs-s);line-height:1.6}
+.kicker{font-size:12px;font-weight:800;color:var(--c);letter-spacing:.04em;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.kicker::before{content:'';width:14px;height:2px;background:var(--c);border-radius:2px}
 
-  /* 한 번만 떠오르는 등장 */
-  .rise { opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
-  .rise.shown { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: reduce) {
-    :root { transition: none; }
-    .backdrop img, .work-cover img, .work-cover .hint, .strip a { transition: none; }
-    html { scroll-behavior: auto; }
-    .rise { opacity: 1; transform: none; transition: none; }
-    .card.lift, .btn, .nav a { transition: none; }
-    .card.lift:hover { transform: none; }
-  }
-  .notice { max-width: 640px; margin: 96px auto; padding: 28px 32px; }
+/* 원인 추적 카드 (시그니처) */
+.trace{grid-column:span 8;display:flex;flex-direction:column}
+.trace .shot{position:relative;background:#0b0c0e}
+.trace .shot img{width:100%}
+.shot-in{position:relative}
+.trace.row{flex-direction:row}
+.side-shot{flex:0 0 36%;border-right:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:0;border-top:1px solid var(--line);flex:1}
+.step{padding:14px 14px 16px;border-right:1px dashed var(--line);position:relative}
+/* 다섯 단계는 두 줄(3 + 2)로: 한 칸이 너무 좁아지지 않게 */
+.steps.five{grid-template-columns:repeat(6,1fr)}
+.steps.five .step{grid-column:span 2;border-bottom:1px dashed var(--line)}
+.steps.five .step:nth-child(3){border-right:0}
+.steps.five .step:nth-child(n+4){grid-column:span 3;border-bottom:0}
+.step:last-child{border-right:0;background:rgb(255 255 255 / .03)}
+.step .k{font:800 12px/1 var(--sans);letter-spacing:.02em;color:var(--muted);display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.step .k i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--card-2);color:var(--ink);font-size:11px}
+.step.x .k i{background:var(--pen);color:#fff}
+.step.ok .k i{background:var(--ok);color:#0d0d0d}
+.step p{font-size:var(--fs-s);color:var(--body);line-height:1.55}
+.step .big{font:800 22px/1.15 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:-.02em;display:block;margin-bottom:4px}
+.step.x p s{color:var(--muted);text-decoration-color:var(--pen);text-decoration-thickness:2px}
 
-  /* ── 첫 화면 3D 장면(시안 _mockup/intro3d.html 3판을 옮김, 2026-12-10). 코드: intro3d/play.js · intro3d/world.js ──
-     세계는 창 전체 크기 캔버스 하나(#w3d)를 카드 뒤에 깔고 칸(#sig) 모양으로 잘라 보여 줌. 글자는 모두 카드 안(세계 위에 글자를 두지 않음) */
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  @media (min-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
-  .hero-id { padding: clamp(24px, 3vw, 34px); display: flex; flex-direction: column; }
-  .hero-id .t-hero { font-size: clamp(44px, 5.4vw, 64px); }
-  #w3d { position: absolute; left: 0; top: 0; width: 100%; height: 100vh; z-index: 0; pointer-events: none; }
-  main { position: relative; z-index: 1; }
-  .sig { position: relative; overflow: hidden; min-height: 380px; border-radius: var(--radius); border: 1px solid var(--line); background: transparent; transition: border-color .6s; }
-  .sig.open { border-color: transparent; }
-  @media (max-width: 899.98px) { .sig { min-height: 0; aspect-ratio: 7 / 5; } }
-  .sig-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .3s; }
-  .sig.live .sig-still { opacity: 0; }
-  .sig-print { display: none; }
-  .sig.nogl .sig-print { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }   /* WebGL이 없으면 끝 장면 그림 */
-  .sig.nogl .sig-btn { display: none; }
-  .sig-btn { position: absolute; inset: 0; background: transparent; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: inherit; color: inherit; font: inherit; text-align: left; }
-  .sig:not(.live) .sig-btn { visibility: hidden; }
-  .sig.playing .sig-btn { cursor: default; }
-  .sig.end-A .sig-btn { cursor: pointer; }
-  .sig.still .sig-btn { cursor: default; }
-  .sig-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  #tb { position: absolute; left: 14px; top: 12px; display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: #0b0d10; border: 1px solid #2c323a; font: 600 12px/1 ui-monospace, Consolas, monospace; transition: opacity .3s; }
-  #tb span { display: inline-grid; place-items: center; width: 26px; height: 22px; border-radius: 5px; color: #c9ccd1; transition: transform .15s, background .15s; }
-  #tb .play { color: #fff; background: #2f3640; animation: pf-inv 1.4s ease-in-out 1.5s 3; }
-  #tb .play.on { background: #2b6cb0; animation: none; }
-  .sig-btn:hover #tb .play, .sig-btn:focus-visible #tb .play { transform: scale(1.18); background: #2b6cb0; }
-  @keyframes pf-inv { 50% { background: #2b6cb0; box-shadow: 0 0 0 5px rgb(43 108 176 / .25); } }
-  #hud { position: absolute; left: 16px; top: 46px; font: 500 11px/1.5 ui-monospace, Consolas, monospace; color: #8fd9a8; white-space: pre; transition: opacity .3s; }
-  #gizmo { position: absolute; right: 14px; top: 12px; transition: opacity .4s; }
-  .sig.playing #gizmo, .sig.open #gizmo { opacity: 0; }
-  .sig .pill { position: absolute; bottom: 12px; font-size: 13px; color: #e6e8eb; background: rgb(11 13 16 / .7); border: 1px solid #2c323a; padding: 4px 11px; border-radius: 999px; transition: opacity .4s; }
-  #hint { left: 14px; }
-  .sig.playing #hint { opacity: 0; }
-  #again { right: 14px; opacity: 0; }
-  .sig.end-A #again { opacity: 1; }
-  .sig.still #again { display: none; }
-  #cols { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; }
-  #cols .col { position: absolute; border: 1px solid rgb(91 227 161 / .75); border-radius: 3px; opacity: 0; }
-  #cols .col.floor { border-color: rgb(91 227 161 / .45); }
-  #cols .col.hit { border: 2px solid rgb(255 210 63 / .95); }
-  #skip { position: fixed; right: 18px; bottom: 16px; z-index: 30; background: #0b0d10cc; border: 1px solid #2c323a; color: #c9ccd1; border-radius: 8px; padding: 6px 12px; font: 500 13px/1 var(--sans); cursor: pointer; }
-  @media (prefers-reduced-motion: reduce) { #tb .play { animation: none; } }
+.side{grid-column:span 4;display:flex;flex-direction:column;gap:var(--gap)}
+/* 옆 칸이 큰 카드보다 짧으면 그림 카드의 그림이 늘어나 빈 칸을 채움 */
+.side .mini{flex:1 1 auto;display:flex;flex-direction:column}
+/* 그림·영상은 원래 비율(16:9) 그대로(잘리지 않게). 옆 칸이 짧으면 남는 높이는 글 칸이 가짐 */
+.mini img,.mini video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0b0c0e;border-bottom:1px solid var(--line)}
+.order{list-style:none;margin:10px 0 8px;padding:0;counter-reset:o;display:grid;gap:3px}
+.order li{counter-increment:o;display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:var(--fs-s);line-height:1.45;color:var(--body)}
+.order li::before{content:counter(o);font:700 12px/19px var(--mono);color:var(--c);text-align:right}
+.order b{font-weight:700}
+.stat{padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.stat .num{grid-row:span 2;font:800 28px/1 var(--mono);color:var(--ink);letter-spacing:-.03em}
+.stat .num i{font-style:normal;color:var(--c)}
+.full{grid-column:1/-1}
+.foot-note{font-size:12px;color:var(--muted);margin-top:10px}
 
-  /* 인쇄: 아직 보지 않은 부분이 떠오르기 전(투명)이라 빠지던 것을 모두 보이게 하고, 맨 위에 인쇄용 페이지 주소를 둠
-     (이 페이지는 화면용, 제출 PDF는 인쇄용 페이지 — PDF 검수 1-1, 2026-12-10) */
-  .print-note { display: none; }
-  @media print {
-    .rise { opacity: 1 !important; transform: none !important; transition: none !important; }
-    .nav { display: none; }
-    .print-note { display: block; margin: 0 0 16px; padding: 8px 12px; border: 1px solid #999; border-radius: 6px; font-size: 10pt; color: #000; }
-    /* 3D 장면은 빼고, 칸에는 끝 장면 정지 그림(intro3d/still-end.jpg) */
-    #w3d, #cols, #skip, .sig-btn { display: none !important; }
-    .sig { break-inside: avoid; }
-    .sig-still { display: none !important; }
-    .sig-print { display: block !important; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  }
+/* 손그림 다이어그램 칸 */
+/* 고치기 전 · 고친 뒤를 그림 두 장으로: 넓은 화면은 나란히, 좁은 화면은 위아래(글자가 작아지지 않게) */
+.diagram{background:#0e1013;display:grid;grid-template-columns:46fr 5fr 40fr;align-items:center;padding:6px 10px}
+.diagram svg{display:block;width:100%;height:auto;overflow:visible}
+.diagram path,.diagram rect{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.diagram .mid{width:100%;height:auto}
+.diagram text{font-family:var(--sans);font-size:17px;fill:var(--ink);font-weight:700}
+.diagram .sm{font-size:15px;fill:var(--muted);font-weight:500}
+.diagram .hd{font-family:var(--hand);font-size:23px;font-weight:700}
+
+/* ── 끝 ───────────────────────────── */
+footer{margin-top:40px;border-top:1px solid var(--line);background:var(--paper)}
+footer .wrap{display:flex;align-items:center;gap:18px;padding-top:22px;padding-bottom:22px;flex-wrap:wrap}
+footer h2{font-size:var(--fs-m);color:var(--ink);font-weight:800}
+footer p{font-size:var(--fs-s);color:var(--muted)}
+footer .btns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+/* ── 좁은 화면 ───────────────────────────── */
+@media (max-width:900px){
+  .hero-grid,.proofs,.tl{grid-template-columns:1fr}
+  .trace,.side{grid-column:1/-1}
+  .proj-head{grid-template-columns:auto 1fr}
+  .plinks{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+  .steps,.steps.five{grid-template-columns:1fr!important}
+  .steps.five .step{grid-column:auto!important}
+  .step{border-right:0;border-bottom:1px dashed var(--line)}
+  .diagram{grid-template-columns:1fr;padding:6px 4px}
+  .trace.row{flex-direction:column}
+  .side-shot{flex:none;border-right:0;border-bottom:1px solid var(--line)}
+  .side-shot .shot-in{max-width:360px;margin:0 auto}
+  .diagram .mid{width:44px;margin:0 auto;transform:rotate(90deg)}
+  /* 머리 띠: 이름 옆 설명을 빼고, 링크는 옆으로 밀어 봄 */
+  .brand span{display:none}
+  header nav{overflow-x:auto;scrollbar-width:none;min-width:0}
+  header nav::-webkit-scrollbar{display:none}
+  header nav a{white-space:nowrap;padding:6px 8px}
+  .hero-id h1{font-size:44px}
+  .sig{min-height:0;aspect-ratio:7/5}
+  .sig .sig-cap p{display:none}
+}
+@media (prefers-reduced-motion:reduce){.draw{transition:none;stroke-dashoffset:0}.pop{opacity:1;transform:none;transition:none}.mark{background-size:100% 100%;transition:none}}
+#bgc{position:absolute;left:0;top:0;width:100%;height:100vh;z-index:0;pointer-events:none} /* 첫 화면에 붙어 있다가 스크롤하면 함께 올라감(고정하면 풍경이 아래 절의 글 뒤를 계속 따라옴) */
+header{z-index:20} main,footer{position:relative;z-index:1}
+#tb{position:absolute;z-index:3;display:none;gap:2px;padding:3px;border-radius:8px;background:#0b0d10;border:1px solid #2c323a;font:600 12px/1 ui-monospace,Consolas,monospace}
+#tb span{display:inline-grid;place-items:center;width:26px;height:22px;border-radius:5px;color:#c9ccd1}
+#tb span.on{background:#2b6cb0;color:#fff}
+#hud{position:absolute;z-index:3;display:none;font:500 11px/1.5 ui-monospace,Consolas,monospace;color:#8fd9a8;white-space:pre}
+
+/* ── 3판 시험: 칸 안 3D 씬 뷰 ── */
+#w3d{position:absolute;left:0;top:0;width:100%;height:100vh;z-index:0;pointer-events:none}
+.sig{border-color:var(--line)!important;transition:border-color .6s}
+.sig.open{border-color:transparent!important}
+.sig-btn{position:absolute;inset:0;background:transparent;border:0;padding:0;margin:0;cursor:pointer;border-radius:inherit;color:inherit;font:inherit;text-align:left}
+.sig.playing .sig-btn{cursor:default}
+.sig.end-A .sig-btn{cursor:pointer}
+.sig-btn:focus-visible{outline:2px solid var(--marker);outline-offset:3px}
+#tb{position:absolute;left:14px;top:12px;display:flex;gap:2px;padding:3px;border-radius:8px;background:#0b0d10;border:1px solid #2c323a;font:600 12px/1 ui-monospace,Consolas,monospace;transition:opacity .3s}
+#tb span{display:inline-grid;place-items:center;width:26px;height:22px;border-radius:5px;color:#c9ccd1;transition:transform .15s,background .15s}
+#tb .play{color:#fff;background:#2f3640;animation:inv 1.4s ease-in-out 1.5s 3}
+#tb .play.on{background:#2b6cb0;animation:none}
+.sig-btn:hover #tb .play,.sig-btn:focus-visible #tb .play{transform:scale(1.18);background:#2b6cb0}
+@keyframes inv{50%{background:#2b6cb0;box-shadow:0 0 0 5px rgb(43 108 176 / .25)}}
+#hud{position:absolute;left:16px;top:46px;font:500 11px/1.5 ui-monospace,Consolas,monospace;color:#8fd9a8;white-space:pre;transition:opacity .3s}
+#gizmo{position:absolute;right:14px;top:12px;transition:opacity .4s}
+.sig.playing #gizmo,.sig.open #gizmo{opacity:0}
+.sig .pill{position:absolute;bottom:12px;font-size:13px;color:#e6e8eb;background:rgb(11 13 16 / .7);border:1px solid #2c323a;padding:4px 11px;border-radius:999px;transition:opacity .4s}
+#hint{left:14px}
+.sig.playing #hint{opacity:0}
+#again{right:14px;opacity:0}
+.sig.end-A #again{opacity:1}
+.sig.still #again{display:none}
+#cols{position:absolute;left:0;top:0;width:0;height:0;z-index:2;pointer-events:none}
+#cols .col{position:absolute;border:1px solid rgb(91 227 161 / .75);border-radius:3px;opacity:0}
+#cols .col.floor{border-color:rgb(91 227 161 / .45)}
+#cols .col.hit{border:2px solid rgb(255 210 63 / .95)}
+#skip{position:fixed;right:18px;bottom:16px;z-index:30;background:#0b0d10cc;border:1px solid #2c323a;color:#c9ccd1;border-radius:8px;padding:6px 12px;font:500 13px/1 var(--sans);cursor:pointer}
+/* 정지 그림: 3D 코드를 불러오기 전(still-0)·WebGL이 없을 때·인쇄(still-end) */
+.sig-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .3s}
+.sig.live .sig-still{opacity:0}
+.sig-print{display:none}
+.sig.nogl .sig-print{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sig.nogl .sig-btn{display:none}
+.sig:not(.live) .sig-btn{visibility:hidden}
+.sig.still .sig-btn{cursor:default}
+@media (prefers-reduced-motion:reduce){#tb .play{animation:none}}
+
+/* 인쇄: 3D·움직임을 빼고 손그림은 다 그린 상태로. 맨 위에 인쇄용 페이지 주소(제출 PDF는 그 페이지) */
+.print-note{display:none}
+@media print{
+  header,#w3d,#cols,#skip,.sig-btn{display:none!important}
+  .print-note{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;font-size:10pt;color:var(--body)}
+  .draw{transition:none!important;stroke-dashoffset:0!important}
+  .pop{opacity:1!important;transform:rotate(var(--rot,-2deg))!important;transition:none!important}
+  .mark{background-size:100% 100%!important;transition:none!important}
+  .sig-still{display:none!important}
+  .sig-print{display:block!important;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .sig,.card,.proof,.timeline{break-inside:avoid}
+  .proj{break-before:page}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
-<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap" />
 </head>
 <body>
+
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top">김민성<span>유니티 클라이언트 개발자</span></a>
+    <nav>
+      <a href="#hive"><span class="dot" style="background:var(--hive)"></span>하이브 퍼지</a>
+      <a href="#sh"><span class="dot" style="background:var(--sh)"></span>시장에 가면</a>
+      <a href="#nyan"><span class="dot" style="background:var(--nyan)"></span>냥코 디펜스</a>
+      <a href="../resume.html">이력서</a>
+      <a class="cta" href="mailto:krr2325510@gmail.com">연락하기</a>
+    </nav>
+  </div>
+</header>
+
 <canvas id="w3d" aria-hidden="true"></canvas>
 <div id="cols" aria-hidden="true"></div>
-<div id="root"></div>
+<main id="top" class="wrap">
+  <p class="print-note">인쇄·제출용 페이지: https://krr6606.github.io/index.html?classic=1</p>
+
+  <!-- ① 첫 화면: 누구 + 무엇 + 증거 -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-id" data-in>
+        <div class="role">UNITY CLIENT DEVELOPER</div>
+        <h1>김민성<small>Kim Min seong</small></h1>
+        <div class="ident-wrap">
+          <p class="ident">AI를 의도대로 쓰고, <span class="mark">문제의 원인을 찾아내는</span> 개발자</p>
+        </div>
+        <p class="intro">서버와 클라이언트를 모두 경험해 보았습니다. 버그를 직접 찾아가며 고쳐 본 경험이 많고, AI에게 작업을 모두 맡겨 보기도 했습니다. 그 경험으로 지금은 AI를 제 의도에 맞게 조정하며 쓰고 있습니다. AI와 함께 공부하며, 문제가 생겨도 빠르게 해결할 수 있는 개발자가 되는 것이 목표입니다.</p>
+        <div class="hero-links">
+          <a class="btn main" href="mailto:krr2325510@gmail.com">krr2325510@gmail.com</a>
+          <a class="btn" href="https://github.com/krr6606" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn" href="../resume.html">이력서 · 자기소개서 ↗</a>
+        </div>
+      </div>
+
+      <!-- 3D 장면 칸: 움직임은 intro3d/play.js. 칸 전체가 ▶ 버튼 -->
+      <div class="sig" id="sig">
+        <img class="sig-still" src="intro3d/still-0.jpg" alt="" aria-hidden="true">
+        <img class="sig-print" src="intro3d/still-end.jpg" alt="" aria-hidden="true">
+        <button class="sig-btn" id="sigbtn" type="button" aria-label="3D 장면 실행. 누르면 첫 화면 전체로 펼쳐집니다">
+          <span id="tb" aria-hidden="true"><span class="play">▶</span><span>❚❚</span><span>▶❚</span></span>
+          <span id="hud" aria-hidden="true"></span>
+          <svg id="gizmo" width="64" height="64" viewBox="-32 -32 64 64" aria-hidden="true"><g stroke-width="2"><line x1="0" y1="0" x2="-22" y2="11" stroke="#e5534b"/><line x1="0" y1="0" x2="0" y2="-24" stroke="#5bd17f"/><line x1="0" y1="0" x2="18" y2="13" stroke="#4a8fe6"/></g><g font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="600"><text x="-31" y="20" fill="#e5534b">X</text><text x="-3" y="-26" fill="#5bd17f">Y</text><text x="21" y="24" fill="#4a8fe6">Z</text></g></svg>
+          <span class="pill" id="hint">▶ 눌러서 실행</span>
+          <span class="pill" id="again" aria-hidden="true">↺ 다시 보기</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="proofs">
+      <a class="proof" href="#hive" style="--c:var(--hive)">
+        <span class="num">47.5<i>→</i>0.9<small style="font-size:14px">cm</small></span>
+        <span class="what">1인칭 조준기 오차</span>
+        <span class="from">하이브 퍼지 · 측정 6회로 원인을 좁힘</span>
+      </a>
+      <a class="proof" href="#sh" style="--c:var(--sh)">
+        <span class="num">3<small style="font-size:14px">초</small></span>
+        <span class="what">채팅이 약 3초씩 늦던 원인을 찾아 송수신을 분리</span>
+        <span class="from">시장에 가면 · 4인 팀 서버 단독 담당 · 이후 재발 없음</span>
+      </a>
+      <a class="proof" href="#hive-jitter" style="--c:var(--hive)">
+        <span class="num">301<i>→</i>121</span>
+        <span class="what">걷거나 뛸 때 상체가 튄 횟수</span>
+        <span class="from">하이브 퍼지 · 72회를 재서 원인이 IK 전 단계임을 찾음</span>
+      </a>
+    </div>
+
+    <!-- 성장 선: 만든 순서 + AI를 쓴 방식 -->
+    <div class="timeline" data-in>
+      <h2>만든 순서</h2>
+      <div class="tl">
+        <a href="#nyan" style="--c:var(--nyan)">
+          <img src="../src/1-nyanko-defense/images/ingame.jpg" alt="" loading="lazy">
+          <span><span class="t">냥코 디펜스</span><br><span class="s">2026.06–07 · 1인 · 2D 디펜스</span><br><span class="ai">AI 없이 직접 작성</span></span>
+        </a>
+        <a href="#sh" style="--c:var(--sh)">
+          <img src="../src/2-sh-server/images/main_title.jpg" alt="" loading="lazy">
+          <span><span class="t">시장에 가면</span><br><span class="s">2026.08–09 · 4인 · 멀티플레이 서버</span><br><span class="ai">AI 없이 직접 작성</span></span>
+        </a>
+        <a href="#hive" style="--c:var(--hive)">
+          <img src="../src/3-hive-purge/images/boss2_tyranopode.jpg" alt="" loading="lazy">
+          <span><span class="t">하이브 퍼지</span><br><span class="s">2026.10–11 · 4인 · 3D 생존 슈터</span><br><span class="ai on">Claude Code와 함께</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 하이브 퍼지 -->
+  <section class="proj" id="hive" style="--c:var(--hive)">
+    <div class="proj-head">
+      <div class="pnum" data-in>01
+        <svg aria-hidden="true" class="doodle" viewBox="0 0 62 62"><ellipse class="draw" pathLength="1" cx="31" cy="31" rx="27" ry="24" stroke="var(--c)" stroke-width="2.2" transform="rotate(-8 31 31)"/></svg>
+      </div>
+      <div>
+        <h2>하이브 퍼지</h2>
+        <p class="tag">몰려오는 적을 버티는 3D 생존 슈터. 플레이어 IK 문제를 측정으로 범위를 좁혀 고쳤습니다.</p>
+        <div class="meta"><span><b>4인 팀</b> · 약 2주</span><span>Unity URP · Final IK · Claude Code</span><span class="mine">플레이어 · 두 번째 보스 · 총기 · 해금 · 인트로/엔딩 · 폭발 VFX · 맵 분위기와 라이팅</span></div>
+      </div>
+      <div class="plinks">
+        <a class="main" href="https://youtu.be/h8nFAuI8KAY" target="_blank" rel="noopener">플레이 영상 <span>↗</span></a>
+        <div class="row"><a href="../project.html?p=3-hive-purge">슬라이드</a><a href="../doc.html?p=3-hive-purge">상세 문서</a></div>
+        <div class="row"><a href="https://youtube.com/shorts/cJZfjStR3s0" target="_blank" rel="noopener">숏츠</a><a href="https://github.com/KooHoo-Dev/3rd_3D_1-3D-Project-team_even" target="_blank" rel="noopener">GitHub</a></div>
+      </div>
+    </div>
+
+    <div class="bento">
+      <article class="card trace" data-in>
+        <div class="pad">
+          <div class="kicker">원인 추적</div>
+          <h3>위를 볼수록 벗어나던 1인칭 조준기, 여섯 번 재서 중앙에 맞췄습니다</h3>
+        </div>
+        <div class="shot">
+          <img src="../src/3-hive-purge/images/fp_aim_before_after.jpg" alt="허리 자세로 위를 20° 볼 때 고치기 전과 고친 뒤" loading="lazy">
+          <svg aria-hidden="true" class="doodle" viewBox="0 0 1608 506" preserveAspectRatio="none">
+            <ellipse class="draw" pathLength="1" style="--delay:.3s" cx="540" cy="400" rx="95" ry="62" stroke="var(--pen)" stroke-width="3" transform="rotate(-6 540 400)"/>
+            <path class="draw" pathLength="1" style="--delay:.9s" stroke="var(--pen)" stroke-width="3" d="M430 360 C 360 320, 330 250, 300 200 M300 200 l 4 26 M300 200 l 24 10"/>
+            <ellipse class="draw" pathLength="1" style="--delay:1.3s" cx="1320" cy="395" rx="110" ry="66" stroke="var(--ok)" stroke-width="3" transform="rotate(5 1320 395)"/>
+            <path class="draw" pathLength="1" style="--delay:1.8s" stroke="var(--ok)" stroke-width="3" d="M1440 360 C 1500 310, 1520 250, 1540 200 M1540 200 l -20 16 M1540 200 l 2 26"/>
+          </svg>
+          <span class="hand pop" style="position:absolute;left:3%;top:18%;color:var(--pen);font-size:clamp(13px,1.7vw,24px);--delay:1.1s;--rot:-4deg">손이 안 보임 · 총이 팔 길이 밖</span>
+          <span class="hand pop" style="position:absolute;right:3%;top:18%;color:var(--ok);font-size:clamp(13px,1.8vw,26px);--delay:2s;--rot:3deg">두 손이 총을 쥠</span>
+        </div>
+        <div class="steps five">
+          <div class="step"><div class="k"><i>1</i>증상</div><p>1인칭으로 조준한 채 위를 볼수록 조준기가 화면 중앙에서 벗어났습니다.</p></div>
+          <div class="step x"><div class="k"><i>✕</i>AI 첫 가설</div><p><s>척추가 시선을 70% 따라 젖혀져서</s><br>바로 고치게 하지 않고 기존 코드의 의도와 부딪히는지부터 확인하게 했고, 재 보니 척추를 0.1까지 낮춰도 손 오차는 24cm에서 21cm로 거의 그대로였습니다.</p></div>
+          <div class="step"><div class="k"><i>2</i>측정 1~3차</div><p>대신 목 보호가 눈을 40~54cm 밀고 있었습니다. 목 보호와 FBBIK가 <b>서로 미는 순환</b>을 찾아, 목 보호가 FBBIK 직전의 목을 보게 해 끊었습니다.</p></div>
+          <div class="step"><div class="k"><i>3</i>측정 4·5차</div><p>총 자리가 애초에 <b>팔이 닿지 않는 거리</b>였습니다. 팔 길이의 95% 안으로, 시선 축을 따라 당겼습니다.</p></div>
+          <div class="step ok"><div class="k"><i>✓</i>결과</div><span class="big">47.5→0.9cm</span><p>총 8자루 중 최악 기준, 위 55°까지</p></div>
+        </div>
+      </article>
+
+      <div class="side">
+        <article class="card mini" data-in>
+          <video src="media/weapon_swap_ik.mp4" poster="media/weapon_swap_ik.jpg" autoplay muted loop playsinline preload="none" aria-label="1인칭에서 권총을 소총으로 바꾸면 두 손이 새 총을 쥐는 장면"></video>
+          <div class="pad">
+            <div class="kicker">한 프레임 안의 순서</div>
+            <h4>IK와 보정 스크립트 7개가 차례로 자세를 고칩니다</h4>
+            <ol class="order">
+              <li><span>회복 아이템을 쓸 때 왼손 목표를 정함</span></li>
+              <li><span>오른손 기준 왼손 자리를 적어 둠</span></li>
+              <li><span><b>AimIK</b>: 총구가 조준점을 향하게 척추를 돌림</span></li>
+              <li><span>1인칭일 때 눈 기준으로 총 자리를 정함</span></li>
+              <li><span><b>FBBIK</b>: 두 손을 그 자리로, 발은 땅에</span></li>
+              <li><span>반동</span></li>
+              <li><span>1인칭에서 목 뼈를 접어 화면에서 숨김</span></li>
+            </ol>
+            <p>뒤에 도는 것이 앞에서 움직인 뼈를 다시 움직이므로, 같은 값이라도 순서가 바뀌면 자세가 달라집니다.</p>
+          </div>
+        </article>
+        <article class="card stat" id="hive-jitter" data-in>
+          <span class="num">301<i>→</i>121</span>
+          <h4>걷거나 뛸 때 상체가 튀던 문제</h4>
+          <p>튐의 90%가 IK가 돌기 전 애니메이션 단계에서 생겼고, 이동 클립의 이음새에 몰려 있어 이음새를 곡선으로 다시 만들었습니다.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 시장에 가면 -->
+  <section class="proj" id="sh" style="--c:var(--sh)">
+    <div class="proj-head">
+      <div class="pnum" data-in>02
+        <svg aria-hidden="true" class="doodle" viewBox="0 0 62 62"><ellipse class="draw" pathLength="1" cx="31" cy="31" rx="27" ry="24" stroke="var(--c)" stroke-width="2.2" transform="rotate(6 31 31)"/></svg>
+      </div>
+      <div>
+        <h2>시장에 가면 — 라이어 게임 서버</h2>
+        <p class="tag">마트에서 고른 물건을 키워드와 엮어 소개하는 라이어 게임. 4인 팀에서 ASP.NET Core WebSocket 서버를 혼자 맡고, 클라이언트에서는 서버가 보낸 마트 아이템을 받아 매대에 놓는 부분을 만들었습니다.</p>
+        <div class="meta"><span><b>4인 팀</b> (서버 1 · 클라이언트 3) · 약 2.5주</span><span>ASP.NET Core · WebSocket · Unity</span><span class="mine">서버 전체, 클라이언트의 마트 아이템 배치</span></div>
+      </div>
+      <div class="plinks">
+        <a class="main" href="https://youtu.be/qa76D4hZvSs" target="_blank" rel="noopener">플레이 영상 <span>↗</span></a>
+        <div class="row"><a href="../project.html?p=2-sh-server">슬라이드</a><a href="../doc.html?p=2-sh-server">상세 문서</a></div>
+        <div class="row"><a href="https://youtube.com/shorts/Kq8cJ30VOf0" target="_blank" rel="noopener">숏츠</a><a href="https://github.com/KooHoo-Dev/3rd-TeamProject-SH-Server" target="_blank" rel="noopener">서버 Git</a><a href="https://github.com/KooHoo-Dev/3rd-TeamProject-SH" target="_blank" rel="noopener">클라 Git</a></div>
+      </div>
+    </div>
+
+    <div class="bento">
+      <article class="card trace" data-in>
+        <div class="pad">
+          <div class="kicker">원인 추적</div>
+          <h3>채팅이 약 3초씩 늦던 원인은, 보내기를 기다리는 동안 받기까지 멈춰 있던 것이었습니다</h3>
+        </div>
+        <!-- 손그림 다이어그램(그림 두 장): 수신 루프가 송신 락에 묶임 → 멤버별 보낼 함으로 분리. 글은 문서 4.2·5절의 말 -->
+        <div class="diagram">
+          <svg viewBox="0 0 450 392" role="img" aria-label="고치기 전: A의 수신 루프가 B·C·D에게 보내기를 모두 기다리고, 보내기는 송신 락을 시한 없이 기다림">
+            <text x="8" y="30" class="hd" style="fill:var(--pen)">고치기 전</text>
+            <rect class="draw" pathLength="1" x="8" y="52" width="172" height="70" rx="10" stroke="var(--ink)" stroke-width="2" fill="none" style="--delay:.2s"/>
+            <text x="94" y="83" text-anchor="middle">A의 수신 루프</text><text x="94" y="107" text-anchor="middle" class="sm">채팅을 받음</text>
+            <path class="draw" pathLength="1" stroke="var(--ink)" stroke-width="2" d="M180 87 C 215 85, 240 85, 268 87 M268 87 l-12 -8 M268 87 l-12 8" style="--delay:.5s"/>
+            <text x="224" y="74" text-anchor="middle" class="sm">WhenAll</text>
+            <rect class="draw" pathLength="1" x="274" y="40" width="162" height="42" rx="8" stroke="var(--ink)" stroke-width="2" fill="none" style="--delay:.7s"/>
+            <text x="355" y="67" text-anchor="middle">B에게 보내기</text>
+            <rect class="draw" pathLength="1" x="274" y="92" width="162" height="42" rx="8" stroke="var(--ink)" stroke-width="2" fill="none" style="--delay:.8s"/>
+            <text x="355" y="119" text-anchor="middle">C에게 보내기</text>
+            <rect class="draw" pathLength="1" x="274" y="144" width="162" height="42" rx="8" stroke="var(--pen)" stroke-width="2.6" fill="none" style="--delay:.9s"/>
+            <text x="355" y="171" text-anchor="middle" style="fill:var(--pen)">D에게 보내기</text>
+            <rect class="draw" pathLength="1" x="60" y="226" width="300" height="82" rx="10" stroke="var(--pen)" stroke-width="2.6" fill="none" style="--delay:1.1s"/>
+            <text x="210" y="254" text-anchor="middle" style="fill:var(--pen)">송신 락 (SendLock)</text>
+            <text x="210" y="278" text-anchor="middle" class="sm">상태·위치 방송과 함께 씀,</text><text x="210" y="298" text-anchor="middle" class="sm">시한 없음</text>
+            <path class="draw" pathLength="1" stroke="var(--pen)" stroke-width="2.4" d="M355 188 C 356 205, 330 218, 310 226" style="--delay:1.2s"/>
+            <path class="draw" pathLength="1" stroke="var(--pen)" stroke-width="2.4" d="M60 266 C 20 262, 14 190, 40 124 M40 124 l -3 16 M40 124 l 13 9" style="--delay:1.5s"/>
+            <text x="8" y="346" class="hd" style="fill:var(--pen)">한 명이 늦으면</text>
+            <text x="8" y="376" class="hd" style="fill:var(--pen)">A는 다음 메시지를 못 읽음</text>
+          </svg>
+          <svg class="mid" viewBox="0 0 50 40" aria-hidden="true"><path class="draw" pathLength="1" stroke="var(--marker)" stroke-width="3" fill="none" d="M4 22 C 16 14, 28 26, 44 19 M44 19 l-13 -7 M44 19 l-10 11" style="--delay:1.9s"/></svg>
+          <svg viewBox="0 0 400 340" role="img" aria-label="고친 뒤: 수신 루프는 멤버별 보낼 함에 넣고 바로 다음을 받고, Writer 루프가 보냄">
+            <text x="8" y="30" class="hd" style="fill:var(--ok)">고친 뒤 · 송수신 분리</text>
+            <rect class="draw" pathLength="1" x="8" y="52" width="178" height="70" rx="10" stroke="var(--ink)" stroke-width="2" fill="none" style="--delay:2.1s"/>
+            <text x="97" y="83" text-anchor="middle">수신 루프</text><text x="97" y="107" text-anchor="middle" class="sm">함에 넣고 바로 다음</text>
+            <path class="draw" pathLength="1" stroke="var(--ink)" stroke-width="2" d="M186 87 L 224 87 M224 87 l-12 -8 M224 87 l-12 8" style="--delay:2.3s"/>
+            <rect class="draw" pathLength="1" x="230" y="44" width="160" height="86" rx="10" stroke="var(--ok)" stroke-width="2.6" fill="none" style="--delay:2.4s"/>
+            <text x="310" y="82" text-anchor="middle" style="fill:var(--ok)">멤버별 보낼 함</text><text x="310" y="106" text-anchor="middle" class="sm">(Outbox)</text>
+            <path class="draw" pathLength="1" stroke="var(--ink)" stroke-width="2" d="M310 130 L 310 190 M310 190 l-8 -12 M310 190 l8 -12" style="--delay:2.6s"/>
+            <rect class="draw" pathLength="1" x="230" y="196" width="160" height="56" rx="10" stroke="var(--ink)" stroke-width="2" fill="none" style="--delay:2.7s"/>
+            <text x="310" y="230" text-anchor="middle">Writer 루프</text>
+            <text x="8" y="298" class="hd" style="fill:var(--ok)">이후 게임 3판 동안</text>
+            <text x="8" y="328" class="hd" style="fill:var(--ok)">지연이 다시 나타나지 않음</text>
+          </svg>
+        </div>
+        <div class="steps" style="--n:4">
+          <div class="step"><div class="k"><i>1</i>증상</div><p>4대 PC 플레이 테스트 중 채팅이 약 3초 늦게 도착했습니다.</p></div>
+          <div class="step"><div class="k"><i>2</i>원인</div><p>받은 쪽 수신 루프가 방 전원에게 보내기가 끝날 때까지 기다렸고, 보내기는 같은 송신 락을 시한 없이 기다렸습니다.</p></div>
+          <div class="step"><div class="k"><i>3</i>해결</div><p>급한 불은 <code>await</code>를 빼서 끄고, 같은 날 멤버별 보낼 함과 Writer 루프로 송수신을 나눴습니다.</p></div>
+          <div class="step ok"><div class="k"><i>✓</i>결과</div><span class="big">재발 없음</span><p>이후 게임 3판 동안</p></div>
+        </div>
+      </article>
+
+      <div class="side">
+        <article class="card mini" data-in>
+          <video src="media/item_pick.mp4" poster="media/item_pick.jpg" autoplay muted loop playsinline preload="none" aria-label="마트에서 통닭을 집자 상자를 들게 되는 장면"></video>
+          <div class="pad">
+            <div class="kicker">동시 요청</div>
+            <h4>같은 물건은 먼저 집은 한 명만</h4>
+            <p>서버가 아이템 ID를 키로 <code>ConcurrentDictionary.TryAdd</code>를 써서, 확인과 등록을 한 번에 처리합니다.</p>
+          </div>
+        </article>
+        <article class="card stat" data-in>
+          <span class="num">22<i>→</i>1</span>
+          <h4>상태마다 하나씩이던 메시지 클래스를 봉투 하나로</h4>
+          <p>상태가 늘 때마다 서버·클라 양쪽에 클래스와 분기가 늘어서, 공통 값은 봉투 <code>TurnMessage</code> 하나에 두고 상태마다 다른 값만 파라미터 클래스로 따로 담게 바꿨습니다.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 냥코 디펜스 -->
+  <section class="proj" id="nyan" style="--c:var(--nyan)">
+    <div class="proj-head">
+      <div class="pnum" data-in>03
+        <svg aria-hidden="true" class="doodle" viewBox="0 0 62 62"><ellipse class="draw" pathLength="1" cx="31" cy="31" rx="27" ry="24" stroke="var(--c)" stroke-width="2.2" transform="rotate(-4 31 31)"/></svg>
+      </div>
+      <div>
+        <h2>냥코 디펜스</h2>
+        <p class="tag">스테이지마다 정해진 적이 정해진 방식으로 소환되는 2D 디펜스. 적 데이터와 스폰 구조를 직접 세워 본 학습 프로젝트입니다.</p>
+        <div class="meta"><span><b>1인 개발</b> · 16일</span><span>Unity · ScriptableObject · 상태 머신 · 오브젝트 풀링</span><span class="mine">기획 · 구현 전체</span></div>
+      </div>
+      <div class="plinks">
+        <a class="main" href="https://youtu.be/HqqZD-s-3rY" target="_blank" rel="noopener">플레이 영상 <span>↗</span></a>
+        <div class="row"><a href="../project.html?p=1-nyanko-defense">슬라이드</a><a href="../doc.html?p=1-nyanko-defense">상세 문서</a></div>
+        <div class="row"><a href="https://youtube.com/shorts/in9jNq5RYYU" target="_blank" rel="noopener">숏츠</a><a href="https://github.com/KooHoo-Dev/3rd-2D-Project-krr6606" target="_blank" rel="noopener">GitHub</a></div>
+      </div>
+    </div>
+
+    <div class="bento">
+      <article class="card trace row" data-in>
+        <div class="shot side-shot"><div class="shot-in">
+          <img src="../src/1-nyanko-defense/images/stage1_waves.png" alt="Stage 1 SO 인스펙터" loading="lazy">
+          <svg aria-hidden="true" class="doodle" viewBox="0 0 430 618" preserveAspectRatio="none">
+            <ellipse class="draw" pathLength="1" style="--delay:.3s" cx="190" cy="418" rx="30" ry="16" stroke="var(--marker)" stroke-width="3"/>
+            <ellipse class="draw" pathLength="1" style="--delay:.7s" cx="190" cy="579" rx="30" ry="16" stroke="var(--marker)" stroke-width="3"/>
+            <path class="draw" pathLength="1" style="--delay:1.1s" stroke="var(--marker)" stroke-width="3" d="M225 425 C 330 450, 330 550, 225 572 M225 572 l 16 -3 M225 572 l 11 11"/>
+            <path class="draw" pathLength="1" style="--delay:1.5s" stroke="var(--marker)" stroke-width="3" d="M150 572 C 60 540, 60 450, 150 425 M150 425 l -16 0 M150 425 l -9 12"/>
+          </svg>
+          <span class="hand pop" style="position:absolute;right:4%;top:66%;color:var(--marker);font-size:24px;--delay:1.8s;--rot:-6deg;background:#121417cc;padding:0 6px;border-radius:6px">2 ↔ 3 반복</span>
+        </div></div>
+        <div style="display:flex;flex-direction:column;flex:1">
+          <div class="pad">
+            <div class="kicker">스폰 구조</div>
+            <h3>스포너보다 데이터를 먼저 정했고, 스포너는 데이터가 가리키는 대로 소환합니다</h3>
+          </div>
+          <div class="steps" style="--n:1;grid-template-columns:1fr;flex:0">
+            <div class="step"><div class="k"><i>1</i>데이터 먼저</div><p>각 웨이브에 어떤 적을, 몇 초 뒤에, 몇 마리 소환할지와 다음에 갈 웨이브 번호(<code>NextWaveIndex</code>)를 적습니다. 데이터 구조를 먼저 세워야 머릿속에만 있던 스포너 구조가 확정될 것 같았기 때문입니다.</p></div>
+            <div class="step"><div class="k"><i>2</i>반복 구간도 데이터로</div><p>2번과 3번이 서로를 가리키면 그 구간이 스테이지가 끝날 때까지 반복됩니다. 끝없는 흐름을 스포너가 아니라 데이터에서 조작하려고 넣었습니다.</p></div>
+            <div class="step ok"><div class="k"><i>3</i>보스도 데이터로</div><p>스테이지 데이터에 기지 체력 비율과 보스 이름을 적으면, 적 기지 체력이 그 아래로 떨어질 때 보스가 나옵니다. 보스는 일반 적과 같은 구조를 쓰고 수치만 다릅니다.</p></div>
+          </div>
+        </div>
+      </article>
+
+      <div class="side">
+        <article class="card mini" data-in>
+          <video src="media/boss_trigger.mp4" poster="media/boss_trigger.jpg" autoplay muted loop playsinline preload="none" aria-label="적 기지 체력이 절반 아래로 떨어지자 보스가 나오는 장면"></video>
+          <div class="pad"><p>적 기지 체력이 절반 아래(1972/4000)로 떨어지자 <b>기지 앞에 보스가 나오는 장면</b></p></div>
+        </article>
+        <article class="card" data-in>
+          <div class="pad">
+            <div class="kicker">고친 문제</div>
+            <h4>풀에서 다시 꺼낸 유닛이 공격받지 않던 문제</h4>
+            <p style="margin-top:6px"><b style="color:var(--pen)">원인</b> 죽을 때 <code>Die</code> 상태에서 끈 콜라이더가, 풀에서 다시 켜도 꺼진 채 남아 있었습니다.<br><b style="color:var(--ok)">해결</b> 다시 켜질 때(<code>OnEnable</code>) 상태·체력과 함께 콜라이더도 켜고, 공격이 들어오는 것을 로그로 확인했습니다.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+    <p class="foot-note">AI를 쓰지 않은 개인 학습용 모작이며, 그림·사운드는 원작(냥코 대전쟁)의 것입니다.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <h2>김민성</h2>
+      <p>유니티 클라이언트 개발자 · AI를 의도대로 쓰고, 문제의 원인을 찾아내는 개발자</p>
+    </div>
+    <div class="btns">
+      <a class="btn main" href="mailto:krr2325510@gmail.com">krr2325510@gmail.com</a>
+      <a class="btn" href="https://github.com/krr6606" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn" href="../resume.html">이력서 · 자기소개서 ↗</a>
+      <a class="btn" href="../index.html?classic=1">인쇄용 페이지</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* 화면에 들어오면 손그림을 그림 */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .25 });
+document.querySelectorAll('[data-in]').forEach(el => io.observe(el));
+
+</script>
 <button id="skip" type="button" hidden>건너뛰기</button>
-
-<script type="text/babel" data-presets="react">
-const { useState, useEffect, useRef } = React;
-
-/* ── 문구 표: theme/strings.tsv의 "내 문구"(4번째 칸)가 있으면 그 문구, 없으면 기본 문구(3번째 칸) ── */
-const DEFAULT_STRINGS = {
-  'name.portfolio': '포트폴리오', 'name.deck': '슬라이드', 'name.doc': '프로젝트 상세 문서', 'name.doc-short': '상세 문서', 'name.video': '시연 영상',
-  'page.gallery': '프로젝트 모음', 'page.gallery-note': '사진을 누르면 그 장면의 {name.deck}로 갑니다', 'page.nav-gallery': '모음',
-  'page.classic': '인쇄용 페이지', 'page.go-section': '아래에서 보기', 'en.works': 'WORKS',
-  'name.role': '내 역할', 'name.role-short': '역할', 'name.intent': '개발 의도', 'name.team': '팀 프로젝트', 'name.solo': '개인 프로젝트',
-  'page.updated': '업데이트 {date}', 'page.intro': '자기소개', 'page.stack': '기술 스택', 'page.stack-note': '근거 프로젝트와 함께',
-  'page.project-no': '{en.project} {no} / {total}', 'page.features': '기능 소개', 'page.see-in-deck': '{name.deck} 열기',
-  'page.deck-all': '{name.deck} 전체', 'page.glance': '프로젝트 요약', 'page.nav-intro': '소개', 'page.nav-stack': '{page.stack}',
-  'page.nav-projects': '프로젝트', 'page.nav-glance': '한눈에 보기', 'page.nav-contact': '연락처',
-  'en.portfolio': 'PORTFOLIO', 'en.about': 'ABOUT ME', 'en.skills': 'SKILLS', 'en.project': 'PROJECT', 'en.feature': 'FEATURE',
-  'en.glance': 'AT A GLANCE', 'en.contact': 'CONTACT', 'label.impl': '구현', 'label.reason': '이유',
-};
-function parseStrings(tsv) {
-  const out = {};
-  tsv.split(/\r?\n/).forEach((line, i) => {
-    if (i === 0 || !line || line.startsWith('#')) return;
-    const c = line.split('\t');
-    if (c.length < 3 || !c[0]) return;
-    if ((c[3] || '').trim()) out[c[0]] = c[3].trim();   /* "내 문구"만 씀. 비면 이 페이지의 기본 문구(지금 렌더러 이름과 같게) */
-  });
-  return out;
-}
-function makeT(table) {
-  const all = { ...DEFAULT_STRINGS, ...table };
-  const resolve = (s, depth = 0) => depth > 5 ? s : s.replace(/\{([a-z-]+\.[a-z-]+)\}/g, (m, k) => (k in all ? resolve(all[k], depth + 1) : m));
-  return (key, vars = {}) => resolve(all[key] ?? key).replace(/\{([a-z]+)\}/g, (m, k) => (k in vars ? vars[k] : m));
-}
-
-/* ── 작은 도구 ── */
-const pad2 = (n) => String(n).padStart(2, '0');
-const deckUrl = (id, sid) => `../project.html?p=${encodeURIComponent(id)}${sid ? `#s=${encodeURIComponent(sid)}` : ''}`;
-const docUrl = (id) => `../doc.html?p=${encodeURIComponent(id)}`;
-const imgUrl = (id, src) => `../src/${id}/${src}`;
-const norm = (s) => String(s || '').replace(/`/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
-
-/* 기능이 가리키는 절(section) → 발표 덱 장면 주소. 못 찾으면 덱 처음으로 */
-function sceneFor(project, section) {
-  const want = norm(section);
-  if (!want) return '';
-  const slides = (project.deck && project.deck.slides) || [];
-  const paths = (s) => [s.sectionPath, ...((s.visuals || []).map((v) => v && v.sectionPath))].filter(Boolean);
-  const hit = slides.find((s) => paths(s).some((p) => norm(p[p.length - 1]) === want))
-           || slides.find((s) => paths(s).some((p) => p.some((x) => norm(x) === want)));
-  return hit && hit.key ? `d-${hit.key}` : '';
-}
-
-/* `코드` 조각을 <code>로 */
-function Rich({ text }) {
-  return String(text || '').split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : <React.Fragment key={i}>{part}</React.Fragment>));
-}
-
-/* 화면에 들어올 때 한 번만 떠오름 */
-function Rise({ as: Tag = 'div', className = '', children, ...rest }) {
-  const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !('IntersectionObserver' in window)) { setShown(true); return; }
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { setShown(true); io.disconnect(); }
-    }, { rootMargin: '0px 0px -8% 0px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return <Tag ref={ref} className={`rise ${shown ? 'shown' : ''} ${className}`} {...rest}>{children}</Tag>;
-}
-
-function Ext({ href, className, children }) {
-  return <a href={href} className={className} target="_blank" rel="noopener noreferrer">{children}<span aria-hidden="true"> ↗</span></a>;
-}
-
-function SecHead({ eyebrow, title, right }) {
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-8 md:mb-10">
-      <div className="min-w-0">
-        <p className="eyebrow">{eyebrow}</p>
-        <h2 className="t-h2 mt-2">{title}</h2>
-      </div>
-      {right ? (typeof right === 'string' ? <p className="t-cap font-semibold">{right}</p> : right) : null}
-    </div>
-  );
-}
-
-/* ── 머리 막대 ── */
-function Nav({ profile, t, firstProject }) {
-  const items = [
-    ['#works', t('page.nav-glance')], ['#intro', t('page.nav-intro')], ['#stack', t('page.nav-stack')],
-    firstProject ? [`#p-${firstProject}`, t('page.nav-projects')] : null,
-    ['#contact', t('page.nav-contact')],
-  ].filter(Boolean);
-  return (
-    <header className="nav">
-      <div className="wrap h-full flex items-center gap-6">
-        <a href="#cover" className="me mr-auto truncate hidden sm:block">{profile.name}</a>
-        {/* 좁은 화면에서도 메뉴를 숨기지 않고 옆으로 밀어 보게 함 */}
-        <nav className="nav-scroll min-w-0 flex-1 sm:flex-none" aria-label={t('name.portfolio')}>
-          <ul className="flex gap-4 md:gap-6">{items.map(([href, label]) => <li key={href}><a href={href}>{label}</a></li>)}</ul>
-        </nav>
-        <span className="hidden sm:block shrink-0"><a className="btn !py-1.5 !px-3.5 !text-[13px]" href="../index.html?classic=1">{t('page.classic')}</a></span>
-      </div>
-    </header>
-  );
-}
-
-/* ── ① 머리: 왼쪽 이름 카드 + 오른쪽 3D 장면 칸(시안 3판). 넓은 화면 5:7, 좁은 화면은 이름 카드 아래로 ── */
-function Cover({ profile, generatedAt, t }) {
-  return (
-    <section id="cover" className="sec" style={{ paddingTop: 'clamp(24px, 3vw, 36px)', paddingBottom: 'clamp(28px, 4vw, 44px)' }}>   {/* 첫 화면에서 프로젝트 사진이 바로 보이게 낮춤 */}
-      <div className="wrap w-full">
-        <p className="print-note">{t('page.classic')}(인쇄·제출용): {new URL('../index.html?classic=1', location.href).href}</p>
-        <div className="hero-grid">
-          <div className="card hero-id">
-            <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <p className="eyebrow">{t('en.portfolio')}</p>
-              {generatedAt ? <p className="t-cap font-semibold">{t('page.updated', { date: generatedAt })}</p> : null}
-            </div>
-            <h1 className="t-hero mt-4">{profile.name}</h1>
-            {profile.nameEn ? <p className="mt-3 text-[19px] font-bold" style={{ fontFamily: 'var(--display)', color: 'var(--accent-ink)' }}>{profile.nameEn}</p> : null}
-            {profile.headline ? <p className="mt-6 font-bold leading-snug tracking-tight" style={{ fontSize: 'clamp(20px, 2.2vw, 26px)' }}>{profile.headline}</p> : null}
-            <div className="mt-auto pt-8 flex flex-wrap gap-2">
-              {profile.email ? <a className="btn primary" href={`mailto:${profile.email}`}>{profile.email}</a> : null}
-              {profile.github ? <Ext className="btn" href={profile.github}>GitHub</Ext> : null}
-              {(profile.links || []).filter((l) => l && l.url).map((l) => <Ext key={l.url} className="btn" href={l.url}>{l.label || l.url}</Ext>)}
-            </div>
-          </div>
-          <Scene3D />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* 3D 장면 칸 — 움직임은 intro3d/play.js가 맡음(React는 자리만 만듦). 불러오기 전·WebGL이 없을 때·인쇄에는 정지 그림 */
-function Scene3D() {
-  return (
-    <div className="sig" id="sig">
-      <img className="sig-still" src="intro3d/still-0.jpg" alt="" aria-hidden="true" />
-      <img className="sig-print" src="intro3d/still-end.jpg" alt="" aria-hidden="true" />
-      <button className="sig-btn" id="sigbtn" type="button" aria-label="3D 장면 실행. 누르면 첫 화면 전체로 펼쳐집니다">
-        <span id="tb" aria-hidden="true"><span className="play">▶</span><span>❚❚</span><span>▶❚</span></span>
-        <span id="hud" aria-hidden="true"></span>
-        <svg id="gizmo" width="64" height="64" viewBox="-32 -32 64 64" aria-hidden="true"><g strokeWidth="2"><line x1="0" y1="0" x2="-22" y2="11" stroke="#e5534b"/><line x1="0" y1="0" x2="0" y2="-24" stroke="#5bd17f"/><line x1="0" y1="0" x2="18" y2="13" stroke="#4a8fe6"/></g><g fontFamily="ui-monospace,Consolas,monospace" fontSize="10" fontWeight="600"><text x="-31" y="20" fill="#e5534b">X</text><text x="-3" y="-26" fill="#5bd17f">Y</text><text x="21" y="24" fill="#4a8fe6">Z</text></g></svg>
-        <span className="pill" id="hint">▶ 눌러서 실행</span>
-        <span className="pill" id="again" aria-hidden="true">↺ 다시 보기</span>
-      </button>
-    </div>
-  );
-}
-/* 페이지 글이 그려진 뒤 3D 코드를 불러옴(무게 약 520KB가 첫 글자 표시를 늦추지 않게, 시안 계획 §4) */
-function loadIntro3D() {
-  if (window.__pfIntro3D || matchMedia('print').matches) return;
-  window.__pfIntro3D = true;
+<script>
+/* 3D 장면은 글이 그려진 뒤에 불러옴(약 520KB가 첫 글자 표시를 늦추지 않게). 실패하면 칸은 정지 그림 그대로 */
+addEventListener('load', () => {
+  if (matchMedia('print').matches) return;
   const add = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
-  add('intro3d/world.js?v=1').then(() => add('intro3d/play.js?v=1')).catch((e) => console.warn('[intro3d] 불러오지 못함 — 정지 그림', e));
-}
-
-/* ── 프로젝트 모음: 대표 사진 → 슬라이드, 작은 사진 → 그 사진이 나오는 슬라이드 장면 ── */
-function photosOf(p) {
-  const seen = new Map();                       // src → 장면 key(그 그림이 나오는 첫 장면)
-  const add = (src, key) => { if (src && !seen.has(src)) seen.set(src, key || ''); };
-  const slides = (p.deck && p.deck.slides) || [];
-  slides.forEach((s) => (s.visuals || []).forEach((v) => { if (v && v.kind === 'image') add(v.src, s.key); }));
-  (p.highlights || []).forEach((h) => h.image && add(h.image.src, sceneFor(p, h.section).replace(/^d-/, '')));
-  (p.screenshots || []).forEach((s) => add(s.src, ''));
-  if (p.cover) seen.delete(p.cover);
-  const caption = (src) => {
-    for (const s of slides) for (const v of (s.visuals || [])) if (v && v.src === src && v.caption) return v.caption.text;
-    const sh = (p.screenshots || []).find((x) => x.src === src);
-    return sh ? sh.caption : '';
-  };
-  return [...seen.entries()].map(([src, key]) => ({ src, key, caption: caption(src) }));
-}
-/* 눈에 띄게 할 프로젝트 — 순서는 profile.md 그대로, 테두리와 띠로만 표시. 글은 data의 team(팀 4인 · 서버 단독)에서 온 사실 */
-const PM = window.PF_MARKS || {};   // ../theme/project-marks.js (슬라이드 표지와 같은 파일)
-const MARK = Object.fromEntries(Object.entries(PM).filter(([, v]) => v.mark).map(([k, v]) => [k, v.mark]));
-/* AI 사용 여부 — 수강생이 밝힌 사실(냥코 문서 첫머리 "AI를 쓰지 않은", 하이브 퍼지 4.2 AI와 일을 나눈 방식) */
-const AI_USE = Object.fromEntries(Object.entries(PM).filter(([, v]) => typeof v.ai === 'boolean').map(([k, v]) => [k, v.ai]));
-const AiChip = ({ id }) => (<>
-  {id in AI_USE ? (AI_USE[id]
-    ? <span className="ai-chip yes">{PM[id].aiLabel || 'AI 활용'}</span>
-    : <span className="ai-chip no">AI 없이 직접 작성</span>) : null}
-  {PM[id] && PM[id].note ? <span className="ai-chip note">{PM[id].note}</span> : null}
-</>);
-const kindOf = (p, t) => { const tm = p.team || {}; return tm.type === 'team' ? [t('name.team'), tm.size].filter(Boolean).join(' ') : tm.type === 'solo' ? t('name.solo') : ''; };
-function Works({ projects, colors, t }) {
-  if (!projects.length) return null;
-  return (
-    <section id="works" className="sec" style={{ paddingTop: 'clamp(32px, 4vw, 48px)' }}>
-      <div className="wrap">
-        <SecHead eyebrow={t('en.works')} title={t('page.gallery')} right={t('page.gallery-note')} />
-        <ul className="works">
-          {projects.map((p) => {
-            const c = (colors[p.id] || {});
-            const period = (p.meta || []).find((m) => /기간/.test(m.label));
-            const photos = photosOf(p);
-            return (
-              <Rise as="li" key={p.id} className={`card lift p-3 flex flex-col gap-3 ${MARK[p.id] ? 'marked' : ''}`} style={MARK[p.id] && PM[p.id]?.color ? { '--mk': PM[p.id].color } : undefined}>
-                {p.cover ? (
-                  <a className="work-cover" href={deckUrl(p.id)} aria-label={`${p.title} ${t('name.deck')}`}>
-                    <img src={imgUrl(p.id, p.cover)} alt="" loading="lazy" />
-                    {MARK[p.id] ? <span className="mark-chip">{MARK[p.id]}</span> : null}
-                    <span className="hint">{t('name.deck')} →</span>
-                  </a>
-                ) : null}
-                <div className="px-1.5">
-                  <p className="flex items-center gap-2">
-                    {c.accent ? <span className="dot" style={{ background: c.accent }} aria-hidden="true"></span> : null}
-                    <a className="t-h3 no-underline hover:underline underline-offset-4" style={{ color: 'var(--ink)' }} href={`#p-${p.id}`}>{p.title}</a>
-                  </p>
-                  <p className="t-cap mt-1 flex flex-wrap items-center gap-2">
-                    {kindOf(p, t) ? <span className="kind">{kindOf(p, t)}</span> : null}
-                    <AiChip id={p.id} />
-                    {period ? <span>{period.value}</span> : null}
-                  </p>
-                  {!p.cover && MARK[p.id] ? <p className="mt-2"><span className="mark-chip">{MARK[p.id]}</span></p> : null}
-                  {p.tagline ? <p className="t-sub mt-1.5 line-clamp-2">{p.tagline}</p> : null}
-                </div>
-                {photos.length ? (
-                  <div className="strip px-1.5" role="list">
-                    {photos.map((ph) => (
-                      <a role="listitem" key={ph.src} href={deckUrl(p.id, ph.key ? `d-${ph.key}` : '')} title={ph.caption || p.title}>
-                        <img src={imgUrl(p.id, ph.src)} alt={ph.caption || ''} loading="lazy" />
-                      </a>
-                    ))}
-                  </div>
-                ) : null}
-                <div className="flex flex-wrap gap-2 px-1.5 pb-1.5 mt-auto">
-                  <a className="btn primary !py-2 !px-4 !text-[13.5px]" href={deckUrl(p.id)}>{t('name.deck')}</a>
-                  <a className="btn !py-2 !px-4 !text-[13.5px]" href={docUrl(p.id)}>{t('name.doc-short')}</a>
-                  <a className="btn !py-2 !px-4 !text-[13.5px]" href={`#p-${p.id}`}>{t('page.go-section')} ↓</a>
-                </div>
-              </Rise>
-            );
-          })}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/* ── 스크롤 색 전환: 화면 가운데에 있는 프로젝트의 색으로 페이지 색을 바꾸고, 뒤에 그 대표 사진을 흐리게 깔아 줌 ── */
-const VAR_KEYS = ['bg', 'surface', 'ink', 'body', 'muted', 'line', 'accent'];
-function useScrollTheme(colors, ready) {
-  const [active, setActive] = useState('');
-  useEffect(() => {
-    if (!ready) return;
-    let raf = 0;
-    const pick = () => {
-      raf = 0;
-      const mid = window.innerHeight * 0.45;
-      let hit = '';
-      document.querySelectorAll('[data-pid]').forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.top <= mid && r.bottom >= mid) hit = el.dataset.pid;
-      });
-      setActive((old) => (old === hit ? old : hit));
-    };
-    const on = () => { if (!raf) raf = requestAnimationFrame(pick); };
-    pick();
-    window.addEventListener('scroll', on, { passive: true });
-    window.addEventListener('resize', on);
-    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); if (raf) cancelAnimationFrame(raf); };
-  }, [ready]);
-  useEffect(() => {
-    const root = document.documentElement.style;
-    const c = colors[active];
-    VAR_KEYS.forEach((k) => (c && c[k] ? root.setProperty(`--${k}`, c[k]) : root.removeProperty(`--${k}`)));
-    root.setProperty('color-scheme', c && c.scheme ? c.scheme : '');
-    if (!c || !c.scheme) root.removeProperty('color-scheme');
-    root.setProperty('--bd-op', c && c.scheme === 'dark' ? '.34' : '.22');
-    if (c && c.scheme === 'dark') { root.setProperty('--on-accent', c.bg); root.setProperty('--accent-ink', c.accent); }   /* 어두운 테마: 밝은 강조색 위에는 어두운 글자, 강조 글자는 강조색 그대로 */
-    else { root.removeProperty('--on-accent'); root.removeProperty('--accent-ink'); }
-  }, [active, colors]);
-  return active;
-}
-function Backdrop({ projects, active }) {
-  return (
-    <div className="backdrop" aria-hidden="true">
-      {projects.filter((p) => p.cover).map((p) => (
-        <img key={p.id} className={active === p.id ? 'on' : ''} src={imgUrl(p.id, p.cover)} alt="" loading="lazy" />
-      ))}
-    </div>
-  );
-}
-
-/* ── ② 자기소개: 좁은 글줄 한 단 ── */
-function Intro({ profile, t }) {
-  if (!profile.intro) return null;
-  return (
-    <section id="intro" className="sec">
-      <div className="wrap">
-        <SecHead eyebrow={t('en.about')} title={t('page.intro')} />
-        <Rise as="p" className="max-w-[40rem] whitespace-pre-line font-semibold leading-relaxed" style={{ fontSize: 'clamp(17px, 2vw, 20px)' }}>
-          {profile.intro}
-        </Rise>
-      </div>
-    </section>
-  );
-}
-
-/* ── ③ 기술 스택: 3열 격자, 카드마다 구분선 목록 ── */
-function Stack({ skills, titles, t }) {
-  if (!skills || !skills.length) return null;
-  return (
-    <section id="stack" className="sec">
-      <div className="wrap">
-        <SecHead eyebrow={t('en.skills')} title={t('page.stack')} right={t('page.stack-note')} />
-        <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {skills.map((s) => (
-            <Rise as="li" key={s.name} className="card lift overflow-hidden flex flex-col">
-              <h3 className="t-h3 px-5 pt-5 pb-3">{s.name}</h3>
-              <ul className="rows border-t" style={{ borderColor: 'var(--line)' }}>
-                {(s.evidence || []).map((e, i) => (
-                  <li key={i} className="px-5 py-3.5">
-                    <p className="t-sub"><Rich text={e.text} /></p>
-                    {e.project && titles[e.project] ? <a className="lk inline-block mt-1.5 !text-[13px]" href={`#p-${e.project}`}>{titles[e.project]}</a> : null}
-                  </li>
-                ))}
-              </ul>
-            </Rise>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/* ── ④-1 프로젝트 소개: 벤토(큰 대표 이미지 55 : 작은 정보 카드 45) ── */
-function Project({ p, no, total, t }) {
-  const team = p.team || {};
-  const kind = team.type === 'team' ? [t('name.team'), team.size].filter(Boolean).join(' · ') : team.type === 'solo' ? t('name.solo') : '';
-  const meta = p.meta || [];
-  const links = p.links || {};
-  return (
-    <section id={`p-${p.id}`} className="sec">
-      <div className="wrap">
-        <SecHead eyebrow={t('page.project-no', { no: pad2(no), total: pad2(total) })} title={p.title}
-                 right={<span className="flex flex-wrap items-center gap-2">{MARK[p.id] ? <span className="mark-chip">{MARK[p.id]}</span> : kind ? <span className="t-cap font-semibold">{kind}</span> : null}<AiChip id={p.id} /></span>} />
-        {p.tagline ? <p className="t-body -mt-4 md:-mt-6 mb-8 max-w-[46rem]">{p.tagline}</p> : null}
-
-        <div className={`bento ${p.cover ? '' : 'nocover'}`}>
-          {p.cover ? (
-            <Rise as="figure" className="card lift cover">
-              <img src={imgUrl(p.id, p.cover)} alt={p.title} loading="lazy" />
-            </Rise>
-          ) : null}
-
-          <Rise as="dl" className="grid grid-cols-2 gap-3 content-start">
-            {meta.map((m) => (
-              <div key={m.label} className="card lift in mini">
-                <dt className="label">{m.label}</dt>
-                <dd>{m.value}</dd>
-              </div>
-            ))}
-            {team.role ? (
-              <div className="card lift in mini col-span-2">
-                <dt className="label" style={{ color: 'var(--accent-ink)' }}>{t('name.role')}</dt>
-                <dd>{team.role}</dd>
-              </div>
-            ) : null}
-          </Rise>
-
-          {/* 개발 의도는 칸 전체 폭으로, 단추는 그 아래 한 줄 — 옆에 두면 단추가 폭을 먼저 차지해 글이 좁게 꺾임 */}
-          <Rise className="card wide p-5 md:p-6 flex flex-col gap-4">
-            <div className="min-w-0">
-              {p.intent && p.intent.text ? (
-                <>
-                  <p className="label" style={{ color: 'var(--accent-ink)' }}>{t('name.intent')}</p>
-                  <p className="t-body mt-1 max-w-[40rem]"><Rich text={p.intent.text} /></p>
-                </>
-              ) : null}
-              {p.tags && p.tags.length ? (
-                <ul className="mt-4 flex flex-wrap gap-1.5">{p.tags.map((tag) => <li key={tag} className="tag">{tag}</li>)}</ul>
-              ) : null}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <a className="btn primary" href={deckUrl(p.id)}>{t('name.deck')}</a>
-              <a className="btn" href={docUrl(p.id)}>{t('name.doc')}</a>
-              {links.github ? <Ext className="btn" href={links.github}>GitHub</Ext> : null}
-              {links.video ? <Ext className="btn" href={links.video}>{t('name.video')}</Ext> : null}
-              {(links.extra || []).filter((l) => l && l.url).map((l) => <Ext key={l.url} className="btn" href={l.url}>{l.label || l.url}</Ext>)}
-            </div>
-          </Rise>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ── ④-2 기능 소개: 2열 카드 격자. 화면이 있는 기능은 두 칸 폭에 그림 함께, 홀수로 남는 카드도 두 칸 ── */
-function featureSpans(list) {
-  const out = []; let col = 0;
-  list.forEach((h, i) => {
-    if (h.image) { if (col === 1) out[i - 1] = 2; out.push(2); col = 0; }
-    else { out.push(1); col = (col + 1) % 2; }
-  });
-  if (col === 1) out[out.length - 1] = 2;
-  return out;
-}
-function Features({ p, no, total, t }) {
-  const list = p.highlights || [];
-  if (!list.length) return null;
-  const spans = featureSpans(list);
-  return (
-    <section id={`p-${p.id}-core`} className="sec tight">
-      <div className="wrap">
-        <p className="eyebrow mb-4">{t('page.project-no', { no: pad2(no), total: pad2(total) })} · {t('page.features')}</p>
-        <ol className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {list.map((h, i) => {
-            const sid = sceneFor(p, h.section);
-            const img = h.image;
-            return (
-              <Rise as="li" key={i} className={`card lift overflow-hidden ${spans[i] === 2 ? 'md:col-span-2' : ''} ${img ? 'md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]' : ''}`}>
-                {img ? (
-                  <figure className="flex flex-col justify-center border-b md:border-b-0 md:border-r p-4" style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}>
-                    <img className="w-full h-auto rounded-xl" src={imgUrl(p.id, img.src)} width={img.w || undefined} height={img.h || undefined} alt={img.caption || h.title} loading="lazy" />
-                    {img.caption ? <figcaption className="t-cap mt-2.5">{img.caption}</figcaption> : null}
-                  </figure>
-                ) : null}
-                <div className="p-5 md:p-6 flex flex-col h-full">
-                  <p className="flex items-center gap-2"><span className="num">{pad2(i + 1)}</span><span className="eyebrow">{t('en.feature')}</span></p>
-                  <h3 className="t-h3 mt-3">{h.title}</h3>
-                  {h.what ? <p className="lead-line mt-3"><Rich text={h.what} /></p> : null}
-                  {(h.how || h.why) ? (
-                    <dl className="rows mt-4 border-t" style={{ borderColor: 'var(--line)' }}>
-                      {h.how ? <div className="grid grid-cols-[3.6rem_minmax(0,1fr)] gap-3 py-2.5"><dt className="pt-0.5"><span className="lb-chip">{t('label.impl')}</span></dt><dd className="t-sub"><Rich text={h.how} /></dd></div> : null}
-                      {h.why ? <div className="grid grid-cols-[3.6rem_minmax(0,1fr)] gap-3 py-2.5"><dt className="pt-0.5"><span className="lb-chip">{t('label.reason')}</span></dt><dd className="t-sub"><Rich text={h.why} /></dd></div> : null}
-                    </dl>
-                  ) : null}
-                  <p className="mt-auto pt-3"><a className="lk" href={deckUrl(p.id, sid)}>{t('page.see-in-deck')} →</a></p>
-                </div>
-              </Rise>
-            );
-          })}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
-/* ── ⑥ 연락처: 2단 40 : 60, 오른쪽은 구분선 목록 ── */
-function Contact({ profile, projects, t }) {
-  return (
-    <section id="contact" className="sec">
-      <div className="wrap grid grid-cols-1 md:grid-cols-[minmax(0,40fr)_minmax(0,60fr)] gap-x-12 gap-y-8">
-        <div>
-          <p className="eyebrow">{t('en.contact')}</p>
-          <p className="t-h2 mt-2">{profile.name}</p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {profile.email ? <a className="btn primary" href={`mailto:${profile.email}`}>{profile.email}</a> : null}
-            {profile.github ? <Ext className="btn" href={profile.github}>GitHub</Ext> : null}
-          </div>
-        </div>
-        <Rise as="ul" className="card rows overflow-hidden self-start">
-          {projects.map((p) => {
-            const links = p.links || {};
-            return (
-              <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-4">
-                <b className="text-[16px] font-bold">{p.title}</b>
-                <span className="flex flex-wrap gap-x-4 gap-y-1">
-                  <a className="lk" href={deckUrl(p.id)}>{t('name.deck')}</a>
-                  <a className="lk" href={docUrl(p.id)}>{t('name.doc-short')}</a>
-                  {links.github ? <Ext className="lk" href={links.github}>GitHub</Ext> : null}
-                  {links.video ? <Ext className="lk" href={links.video}>{t('name.video')}</Ext> : null}
-                </span>
-              </li>
-            );
-          })}
-        </Rise>
-      </div>
-    </section>
-  );
-}
-
-function App() {
-  const [state, setState] = useState({ status: 'loading' });
-  useEffect(() => {
-    (async () => {
-      try {
-        const get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`${url} (${r.status})`); return r; };
-        const portfolio = await (await get('../data/portfolio.json')).json();
-        const projects = await Promise.all((portfolio.projects || []).map(async (id) => (await get(`../data/projects/${id}.json`)).json()));
-        let table = {};
-        try { table = parseStrings(await (await get('../theme/strings.tsv')).text()); } catch (e) { /* 문구 표가 없으면 기본 문구 */ }
-        let colors = {};
-        try { colors = (await (await get('../theme/project-colors.json')).json()).projects || {}; } catch (e) { /* 색 파일이 없으면 색 전환 없이 */ }
-        setState({ status: 'ok', portfolio, projects, colors, t: makeT(table) });
-      } catch (err) {
-        setState({ status: 'error', message: String(err && err.message || err) });
-      }
-    })();
-  }, []);
-
-  useEffect(() => {
-    if (state.status !== 'ok') return;
-    const { portfolio, t } = state;
-    const accent = portfolio.settings && portfolio.settings.accent;
-    if (accent) document.documentElement.style.setProperty('--accent-data', accent);
-    document.title = `${portfolio.profile.name} · ${t('name.portfolio')}`;
-    requestAnimationFrame(() => requestAnimationFrame(loadIntro3D));   // 글이 화면에 그려진 다음 프레임에 3D 장면을 불러옴
-    // 주소의 #절로 이동. 스타일·그림이 늦게 들어와 자리가 밀릴 수 있어 몇 번 다시 맞춤(사용자가 먼저 움직이면 멈춤)
-    if (!location.hash) return;
-    let stop = false;
-    const quit = () => { stop = true; };
-    const go = () => { if (stop) return; const el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView({ behavior: 'instant' }); };
-    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((ev) => window.addEventListener(ev, quit, { once: true, passive: true }));
-    const timers = [0, 250, 800, 1600].map((ms) => setTimeout(go, ms));
-    return () => timers.forEach(clearTimeout);
-  }, [state.status]);
-
-  // 프로젝트 절에 들어가도 바탕·글자색을 바꾸지 않음(2026-12-10, 새 메인 테마 한 색으로). 어느 절인지는 뒤 흐린 사진에만 씀
-  const active = useScrollTheme({}, state.status === 'ok');
-
-  if (state.status === 'loading') return <p className="wrap t-cap py-24">…</p>;
-  if (state.status === 'error') return (
-    <div className="card notice">
-      <h1 className="t-h3">데이터를 읽지 못했습니다</h1>
-      <p className="t-sub mt-2">로컬 서버(http://localhost:4600/custom/)로 열었는지, <code>/portfolio-build</code>로 data/를 만들었는지 확인해 주세요.</p>
-      <p className="t-cap mt-3">{state.message}</p>
-    </div>
-  );
-
-  const { portfolio, projects, colors, t } = state;
-  const profile = portfolio.profile || {};
-  const titles = Object.fromEntries(projects.map((p) => [p.id, p.title]));
-  return (
-    <>
-      <Backdrop projects={projects} active={active} />
-      <Nav profile={profile} t={t} firstProject={projects[0] && projects[0].id} />
-      <main>
-        <Cover profile={profile} generatedAt={portfolio.generatedAt} t={t} />
-        <Works projects={projects} colors={colors} t={t} />
-        <Intro profile={profile} t={t} />
-        <Stack skills={portfolio.skills} titles={titles} t={t} />
-        {projects.map((p, i) => (
-          <div key={p.id} data-pid={p.id}>
-            <Project p={p} no={i + 1} total={projects.length} t={t} />
-            <Features p={p} no={i + 1} total={projects.length} t={t} />
-          </div>
-        ))}
-        <Contact profile={profile} projects={projects} t={t} />
-      </main>
-    </>
-  );
-}
-
-ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  add('intro3d/world.js?v=2').then(() => add('intro3d/play.js?v=2')).catch((e) => console.warn('[intro3d] 불러오지 못함 — 정지 그림', e));
+});
 </script>
 </body>
 </html>

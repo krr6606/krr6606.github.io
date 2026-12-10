@@ -1,1 +1,60 @@
-{"schemaVersion": 1, "pin": [], "hide": []}
+{
+  "schemaVersion": 1,
+  "pin": [
+    {
+      "key": "cycle",
+      "chapter": "features",
+      "layout": "visual",
+      "tab": "흐름",
+      "title": {
+        "text": "3.4 첫 가설은 틀렸다: 서로를 미는 순환",
+        "verbatim": true
+      },
+      "lead": {
+        "text": "첫 측정에서 척추 가설은 맞지 않았습니다.",
+        "verbatim": true
+      },
+      "sectionPath": [
+        "3. 1인칭에서 총을 눈앞에 두기",
+        "3.4 첫 가설은 틀렸다: 서로를 미는 순환"
+      ],
+      "points": [
+        {
+          "label": "",
+          "text": "목 보호는 그 FBBIK 후의 목을 보고 눈을 밀었고, 눈이 밀리면 눈 기준으로 정한 총 자리도 밀려서 다음 프레임에 FBBIK가 목을 더 끌어냈습니다.",
+          "verbatim": true
+        },
+        {
+          "label": "",
+          "text": "목 보호가 FBBIK 직전의 목을 보게 바꾸자 순환이 끊겼습니다.",
+          "verbatim": true
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "table",
+          "n": 1,
+          "fp": "차수|확인하려던 것|결과|다음 결정"
+        },
+        {
+          "kind": "image",
+          "src": "images/neck_guard_loop.png",
+          "w": 2000,
+          "h": 1200
+        }
+      ],
+      "from": {
+        "key": "cycle",
+        "sectionPath": [
+          "3. 1인칭에서 총을 눈앞에 두기",
+          "3.4 첫 가설은 틀렸다: 서로를 미는 순환"
+        ],
+        "sig": [
+          "3.4 첫 가설은 틀렸다: 서로를 미는 순환|mermaid|1|flowchart LR",
+          "3.4 첫 가설은 틀렸다: 서로를 미는 순환|table|1|차수|확인하려던 것|결과|다음 결정"
+        ]
+      }
+    }
+  ],
+  "hide": []
+}

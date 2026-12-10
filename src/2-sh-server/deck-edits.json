@@ -1,1 +1,51 @@
-{"schemaVersion": 1, "pin": [], "hide": []}
+{
+  "schemaVersion": 1,
+  "pin": [
+    {
+      "key": "outbox",
+      "chapter": "refactor",
+      "layout": "visual",
+      "tab": "구조",
+      "title": {
+        "text": "4.2 코드 리뷰를 이틀 만에 반영",
+        "verbatim": true
+      },
+      "lead": null,
+      "sectionPath": [
+        "4. 고민과 선택",
+        "4.2 코드 리뷰를 이틀 만에 반영"
+      ],
+      "points": [
+        {
+          "label": "",
+          "text": "보내는 쪽은 멤버마다의 보낼 함에 넣고 바로 돌아오므로, 느린 소켓 하나가 다른 멤버의 전송을 막지 않습니다.",
+          "verbatim": true
+        },
+        {
+          "label": "배운 점",
+          "text": "서버에서는 실패를 조용히 넘기지 않는 것과 클라이언트를 믿지 않는 것이 기본이라는 것을 배웠습니다.",
+          "verbatim": false
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "image",
+          "src": "images/outbox_split.png",
+          "w": 2440,
+          "h": 1240
+        }
+      ],
+      "from": {
+        "key": "outbox",
+        "sectionPath": [
+          "4. 고민과 선택",
+          "4.2 코드 리뷰를 이틀 만에 반영"
+        ],
+        "sig": [
+          "4.2 코드 리뷰를 이틀 만에 반영|mermaid|1|flowchart LR"
+        ]
+      }
+    }
+  ],
+  "hide": []
+}

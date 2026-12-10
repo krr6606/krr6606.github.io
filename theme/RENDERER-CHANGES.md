@@ -44,3 +44,4 @@
    - `project.html`은 3번의 `project-marks.js` 줄과 1번의 `deck-polish.css` 줄이 있으면 됩니다(칠 위 글자 규칙은 `deck-polish.css` ⑧).
    이것이 없으면 슬라이드·상세 문서가 하늘 파랑 한 색이 되고, 칠이 어두워지며 그 위 글자가 흰색이 됩니다.
    - `custom/index.html`(공개 메인, `/portfolio-custom` 결과): `--accent-ink`를 검정 대신 제목 글자(`--ink`)와 섞고, `--on-accent: var(--bg)`. 어두운 테마에서 강조 글자·버튼 글자가 읽히게 한 것입니다. `/portfolio-custom`으로 다시 만들면 새 페이지에서 확인합니다.
+   - 같은 파일에서 프로젝트 절로 스크롤할 때 바탕·글자색이 프로젝트 색으로 바뀌던 것을 껐습니다(`useScrollTheme({}, …)`, 2026-12-10). 프로젝트 색은 형광펜 칩(`--mk`)에만 씁니다.

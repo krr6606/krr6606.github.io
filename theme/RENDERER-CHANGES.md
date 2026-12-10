@@ -26,6 +26,7 @@
    - `doc.html`·`project.html`: `assets/md-blocks.js`를 싣는 줄 바로 아래에 `<script src="theme/figure-marks.js"></script>`
    - `assets/`의 JS는 고치지 않습니다(`PF.md.parse`를 감싸고, 그려진 그림을 지켜보다가 덮개를 붙임).
    이것이 없으면 그림에 번호만 빠지고, 프로젝트 문서의 번호 목록은 보통 목록으로 보입니다.
+   상세 문서에서는 덮개를 그림에 CSS 기준점(`anchor-name`)으로 붙여 인쇄 배치에서도 맞습니다(2026-12-10). 기준점을 모르는 브라우저와 슬라이드는 화면에서 잰 픽셀 위치를 씁니다.
    좌표 따기: `doc.html?p=<폴더>&pf-mark=1`. 목록 글에 `~`를 쓰면 GFM 취소선이 되니 피합니다.
 6. **다이어그램 ELK 배치** — `theme/mermaid-elk.js`가 `@mermaid-js/layout-elk@0.1.7`을 불러와 flowchart·stateDiagram을 ELK로 배치합니다(선이 직각으로 정리되고 덜 겹침).
    - `doc.html`·`project.html`: mermaid CDN `<script>` 줄 바로 아래에 `<script src="theme/mermaid-elk.js"></script>`

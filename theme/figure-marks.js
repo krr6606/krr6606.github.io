@@ -128,7 +128,21 @@
     }
     return { x: x + img.clientLeft, y: y + img.clientTop, w, h };
   }
+  // 상세 문서(그림이 늘어나지 않는 fill): 덮개를 그림에 CSS 기준점(anchor)으로 붙임 → 인쇄 배치에서도 브라우저가 다시 맞춤.
+  //   아래 픽셀 배치는 화면 폭에서 잰 값이라 인쇄(여백·폭이 다름)에서 어긋났음(PDF 검수 1-3, 2026-12-10). 기준점이 없는 브라우저는 픽셀 배치.
+  const ANCHOR = !isDeck() && typeof CSS !== 'undefined' && CSS.supports?.('anchor-name', '--a') && CSS.supports('width', 'anchor-size(width)');
+  function anchorTo(img, ov) {
+    if (!ANCHOR || getComputedStyle(img).objectFit !== 'fill') return false;
+    if (!ov.dataset.anchor) {
+      const name = `--pf-mk-${img.dataset.pfMarks || ++gidSeq}`;
+      img.style.anchorName = name;
+      ov.dataset.anchor = name;
+      Object.assign(ov.style, { positionAnchor: name, left: 'anchor(left)', top: 'anchor(top)', width: 'anchor-size(width)', height: 'anchor-size(height)' });
+    }
+    return true;
+  }
   function layout(img, ov) {
+    if (anchorTo(img, ov)) return;
     const host = ov.parentElement;
     const r = contentRect(img, ov);
     if (!host || !r) return;
